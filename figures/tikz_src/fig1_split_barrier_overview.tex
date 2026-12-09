@@ -1,0 +1,163 @@
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiOrange}{HTML}{D55E00}
+\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiPurple}{HTML}{CC79A7}
+\definecolor{oiSlate}{HTML}{2C3E50}
+\definecolor{oiGrey}{HTML}{64748B}
+\definecolor{bgBlue}{HTML}{EFF6FB}
+\definecolor{bgOrange}{HTML}{FDF2EB}
+\definecolor{bgGreen}{HTML}{EEF8F4}
+\definecolor{bgSlate}{HTML}{F4F6F8}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    >=Latex,
+    box/.style={draw=oiSlate, rounded corners=2.5pt, thick, align=center, inner sep=4pt},
+    vnode/.style={circle, draw=oiSlate, fill=white, thick, minimum size=15pt, inner sep=0.5pt, font=\footnotesize\bfseries},
+    rnode/.style={circle, draw=oiBlue, fill=bgBlue, thick, minimum size=16pt, inner sep=0.5pt, font=\footnotesize\bfseries},
+    depot/.style={rectangle, rounded corners=2.5pt, draw=oiSlate, fill=bgSlate, very thick, minimum width=2.5cm, minimum height=0.66cm, font=\small\bfseries}
+]
+
+% =========================================================================
+% PANEL (a): Motivating Split-Barrier Forest (Top)
+% =========================================================================
+\node[anchor=west, font=\normalsize\bfseries, text=oiSlate] at (0, 7.20)
+    {(a) Motivating Split-Barrier Forest ($B = 40 + 4\delta$, shown for $\delta = 0$)};
+
+\draw[draw=oiGrey!55, rounded corners=4pt, thick, fill=bgSlate!30]
+    (0, 3.00) rectangle (16.8, 6.88);
+
+% Depot cleanly near top
+\node[depot] (depot) at (5.3, 6.32) {Common Depot $r_0$};
+
+% Portal orthogonal bus well below depot
+\coordinate (bus) at (5.3, 5.50);
+\draw[thick, dashed, draw=oiBlue] (depot.south) -- (bus);
+
+% --- Tree T1 (Host 1) ---
+\node[rnode] (r1) at (1.5, 4.92) {$r_1$};
+\node[vnode] (a1) at (1.5, 3.72) {$a$};
+\draw[thick, dashed, draw=oiBlue] (bus) -| (r1.north);
+\draw[very thick, draw=oiBlue] (r1) -- node[right, xshift=2pt, font=\footnotesize] {$w{=}12$} (a1);
+\node[font=\footnotesize\bfseries, text=oiBlue, anchor=center] at (1.5, 3.24) {$T_1$: full cost $24$};
+
+% --- Tree T2 (Host 2) ---
+\node[rnode] (r2) at (5.3, 4.92) {$r_2$};
+\node[vnode] (b1) at (5.3, 3.72) {$b$};
+\draw[thick, dashed, draw=oiBlue] (bus) -- (r2.north);
+\draw[very thick, draw=oiGreen] (r2) -- node[right, xshift=2pt, font=\footnotesize] {$w{=}11$} (b1);
+\node[font=\footnotesize\bfseries, text=oiGreen, anchor=center] at (5.3, 3.24) {$T_2$: full cost $22$};
+
+% --- Tree T3 (Source tree with split vertex c) ---
+\node[rnode] (r3) at (9.9, 5.08) {$r_3$};
+\node[vnode, draw=oiOrange, fill=bgOrange] (c3) at (9.9, 3.88) {$c$};
+\node[vnode, draw=oiOrange] (u3) at (8.0, 3.32) {$u$};
+\node[vnode, draw=oiPurple] (v3) at (11.8, 3.32) {$v$};
+\draw[thick, dashed, draw=oiBlue] (bus) -- node[above, yshift=1pt, font=\footnotesize, text=oiBlue] {portal stem $\delta_i \ge 0$} (9.9, 5.50) -- (r3.north);
+\draw[very thick, draw=oiSlate] (r3) -- node[pos=0.35, right, xshift=2pt, font=\footnotesize] {$w{=}2$} (c3);
+\draw[very thick, draw=oiOrange] (c3.west) -| node[pos=0.35, above, yshift=1pt, font=\footnotesize, text=oiOrange] {$w{=}6$ (1st)} (u3.north);
+\draw[very thick, draw=oiPurple] (c3.east) -| node[pos=0.45, above, yshift=1pt, font=\footnotesize, text=oiPurple] {$w{=}7$ (2nd)} (v3.north);
+
+% Explanation box cleanly positioned at right of Panel (a)
+\node[box, fill=white, draw=oiOrange, text width=3.95cm, align=left, font=\footnotesize, anchor=west] (noteA) at (12.45, 4.94) {
+    \textbf{Source $T_3$ contour:}\\[3pt]
+    Unsplit cost: $30$\\
+    Split at $c$ ($d_3(r_3,c){=}2$):\\
+    $\bullet\; F_3^{(1)}$ ($r_3\!\to\!u\!\to\!c$): \textbf{16}\\
+    $\bullet\; F_3^{(2)}$ ($c\!\to\!v\!\to\!r_3$): \textbf{18}\\[3pt]
+    \textbf{Exact surcharge:}\\
+    $16{+}18{-}30 = 4$\\
+    $= 2\big(\delta_3 + d_3(r_3,c)\big)$
+};
+
+% =========================================================================
+% PANEL (b): Schedule Packing Comparison (Bottom)
+% =========================================================================
+\node[anchor=west, font=\normalsize\bfseries, text=oiSlate] at (0, 2.52)
+    {(b) Route Consolidation via Endogenous Nonroot Splitting and Reversal ($B = 40$)};
+
+\draw[draw=oiGrey!55, rounded corners=4pt, thick, fill=white]
+    (0, -2.35) rectangle (16.8, 2.22);
+
+% --- Row 1: Complete-block / CC-PDFS (3 routes, xi=76) ---
+\node[anchor=east, font=\footnotesize\bfseries, text=oiSlate, align=right] at (3.20, 1.44)
+    {Complete-block /\\CC-PDFS ($K{=}3$)};
+
+% Route 1 (x = 3.4 .. 7.4)
+\draw[thick, draw=oiSlate] (3.4, 1.12) rectangle (7.4, 1.76);
+\fill[bgBlue] (3.4, 1.12) rectangle (5.8, 1.76);
+\draw[thick, draw=oiBlue] (3.4, 1.12) rectangle (5.8, 1.76);
+\node[font=\footnotesize\bfseries, text=oiBlue] at (4.6, 1.44) {$T_1$: 24};
+\node[font=\scriptsize, text=oiGrey] at (6.6, 1.44) {free 16};
+\node[font=\scriptsize, text=oiSlate] at (5.4, 1.96) {Route 1 (load 24 / 40)};
+
+% Route 2 (x = 7.8 .. 11.8)
+\draw[thick, draw=oiSlate] (7.8, 1.12) rectangle (11.8, 1.76);
+\fill[bgGreen] (7.8, 1.12) rectangle (10.0, 1.76);
+\draw[thick, draw=oiGreen] (7.8, 1.12) rectangle (10.0, 1.76);
+\node[font=\footnotesize\bfseries, text=oiGreen] at (8.9, 1.44) {$T_2$: 22};
+\node[font=\scriptsize, text=oiGrey] at (10.9, 1.44) {free 18};
+\node[font=\scriptsize, text=oiSlate] at (9.8, 1.96) {Route 2 (load 22 / 40)};
+
+% Route 3 (x = 12.2 .. 16.2)
+\draw[thick, draw=oiSlate] (12.2, 1.12) rectangle (16.2, 1.76);
+\fill[bgOrange] (12.2, 1.12) rectangle (15.2, 1.76);
+\draw[thick, draw=oiOrange] (12.2, 1.12) rectangle (15.2, 1.76);
+\node[font=\footnotesize\bfseries, text=oiOrange] at (13.7, 1.44) {$T_3$ unsplit: 30};
+\node[font=\scriptsize, text=oiGrey] at (15.7, 1.44) {free 10};
+\node[font=\scriptsize, text=oiSlate] at (14.2, 1.96) {Route 3 (load 30 / 40)};
+
+% Orthogonal routing arrows with generous open channel between y=1.12 and y=-0.88
+\draw[->, very thick, draw=oiOrange, rounded corners=2pt]
+    (13.2, 1.12) -- (13.2, 0.56) -| (6.6, -0.88);
+\draw[->, very thick, draw=oiPurple, rounded corners=2pt]
+    (14.3, 1.12) -- (14.3, -0.18) -| (10.9, -0.88);
+
+% Unobstructed labels cleanly placed in open white channels (zero line intersections!)
+\node[font=\footnotesize\bfseries, text=oiOrange, anchor=south] at (9.8, 0.58)
+    {Split $T_3$ at $c$: $F_3^{(1)}=16$ fills Route 1};
+\node[font=\footnotesize\bfseries, text=oiPurple, anchor=south] at (10.75, -0.14)
+    {Reverse $F_3^{(2)}=18$ into Route 2};
+
+% --- Row 2: Contour-Fragment IDFS (2 routes, xi=80) ---
+\node[anchor=east, font=\footnotesize\bfseries, text=oiSlate, align=right] at (3.20, -1.20)
+    {Contour-Fragment\\IDFS ($K{=}2$)};
+
+% Route 1 filled: 24 + 16 = 40
+\fill[bgBlue] (3.4, -1.52) rectangle (5.8, -0.88);
+\draw[thick, draw=oiBlue] (3.4, -1.52) rectangle (5.8, -0.88);
+\node[font=\footnotesize\bfseries, text=oiBlue] at (4.6, -1.20) {$T_1$: 24};
+\fill[bgOrange] (5.8, -1.52) rectangle (7.4, -0.88);
+\draw[thick, draw=oiOrange] (5.8, -1.52) rectangle (7.4, -0.88);
+\node[font=\scriptsize\bfseries, text=oiOrange] at (6.6, -1.20) {$F_3^{(1)}$: 16};
+\draw[thick, draw=oiSlate] (3.4, -1.52) rectangle (7.4, -0.88);
+\node[font=\scriptsize, text=oiSlate] at (5.4, -1.84) {Route 1 full (40 / 40)};
+
+% Route 2 filled: 22 + 18 = 40
+\fill[bgGreen] (7.8, -1.52) rectangle (10.0, -0.88);
+\draw[thick, draw=oiGreen] (7.8, -1.52) rectangle (10.0, -0.88);
+\node[font=\footnotesize\bfseries, text=oiGreen] at (8.9, -1.20) {$T_2$: 22};
+\fill[oiPurple!16] (10.0, -1.52) rectangle (11.8, -0.88);
+\draw[thick, draw=oiPurple] (10.0, -1.52) rectangle (11.8, -0.88);
+\node[font=\scriptsize\bfseries, text=oiPurple, align=center] at (10.9, -1.20) {$F_3^{(2)}$: 18\\[-2pt]{\tiny(reversed)}};
+\draw[thick, draw=oiSlate] (7.8, -1.52) rectangle (11.8, -0.88);
+\node[font=\scriptsize, text=oiSlate] at (9.8, -1.84) {Route 2 full (40 / 40)};
+
+% Outcome summary box cleanly positioned below purple bus with generous margin
+\node[box, fill=bgGreen, draw=oiGreen, text width=4.05cm, align=left, font=\footnotesize, anchor=west] at (12.2, -1.36) {
+    \textbf{Route--Distance Trade-Off:}\\[1pt]
+    Routes: $3 \to 2$ ($-33.3\%$)\\
+    Distance: $76 \to 80$ ($+4$)\\
+    Lower $J_\lambda$ iff $\lambda > 4 + 2\delta_3$
+};
+
+\end{tikzpicture}
+\end{document}

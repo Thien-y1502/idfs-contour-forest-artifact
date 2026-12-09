@@ -1,0 +1,174 @@
+\documentclass[border=4pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+\definecolor{oiBlue}{HTML}{0072B2}
+\definecolor{oiOrange}{HTML}{D55E00}
+\definecolor{oiGreen}{HTML}{009E73}
+\definecolor{oiPurple}{HTML}{CC79A7}
+\definecolor{oiSlate}{HTML}{2C3E50}
+\definecolor{oiGrey}{HTML}{64748B}
+\definecolor{bgBlue}{HTML}{EFF6FB}
+\definecolor{bgOrange}{HTML}{FDF2EB}
+\definecolor{bgGreen}{HTML}{EEF8F4}
+\definecolor{bgPurple}{HTML}{FAF1F6}
+\definecolor{bgSlate}{HTML}{F4F6F8}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\small,
+    >=Latex,
+    vnode/.style={circle, draw=oiSlate, fill=white, thick, minimum size=15pt, inner sep=0.5pt, font=\footnotesize\bfseries},
+    rnode/.style={circle, draw=oiBlue, fill=bgBlue, thick, minimum size=16pt, inner sep=0.5pt, font=\footnotesize\bfseries},
+    stage/.style={rectangle, rounded corners=3pt, draw=oiSlate, thick, align=center, inner sep=4.5pt, font=\footnotesize},
+    arrow/.style={->, thick, draw=oiSlate, rounded corners=2pt}
+]
+
+% =========================================================================
+% PANEL (a): Two-Boundary Contour Fragment Algebra with Portal Cost delta_i
+% =========================================================================
+\node[anchor=west, font=\normalsize\bfseries, text=oiSlate] at (0, 8.20)
+    {(a) Generalized Two-Boundary Contour Fragment $F_i[p,q]$ and Portal-Aware Split/Merge Algebra};
+
+\draw[draw=oiGrey!55, rounded corners=4pt, thick, fill=bgSlate!30]
+    (0, 4.15) rectangle (16.8, 7.88);
+
+% Orthogonal tree layout (left half: x = 0.5 .. 8.3)
+\node[stage, fill=bgSlate, draw=oiSlate, minimum width=1.65cm, minimum height=0.56cm, font=\footnotesize\bfseries]
+    (r0) at (1.35, 4.72) {Depot $r_0$};
+\node[rnode] (ri) at (1.35, 5.82) {$r_i$};
+\node[vnode] (u)  at (3.25, 5.82) {$u$};
+\node[vnode, draw=oiGreen, fill=bgGreen] (a) at (3.25, 6.86) {$a$};
+\node[vnode, draw=oiOrange, fill=bgOrange] (z) at (5.35, 6.86) {$z$};
+\node[vnode, draw=oiGreen, fill=bgGreen] (b) at (7.45, 6.86) {$b$};
+\node[vnode] (s1) at (3.25, 4.72) {$s_1$};
+\node[vnode] (s2) at (5.35, 5.82) {$s_2$};
+\node[vnode] (s3) at (7.45, 5.82) {$s_3$};
+
+% Portal edge & root-to-entry access (dashed blue)
+\draw[very thick, dashed, draw=oiBlue] (r0) -- node[right, xshift=1pt, font=\footnotesize\bfseries, text=oiBlue] {$\delta_i \ge 0$} (ri);
+\draw[very thick, dashed, draw=oiBlue] (ri) -- node[above, yshift=2pt, font=\scriptsize, text=oiBlue] {$d_i(r_i,u)$} (u);
+\draw[very thick, dashed, draw=oiBlue] (u) -- (a);
+
+% Unique boundary path a -- z -- b (traversed once: thick green)
+\draw[line width=1.8pt, draw=oiGreen] (a) -- node[above, yshift=1pt, font=\scriptsize\bfseries, text=oiGreen] {path (once)} (z);
+\draw[line width=1.8pt, draw=oiGreen] (z) -- node[above, yshift=1pt, font=\scriptsize\bfseries, text=oiGreen] {path (once)} (b);
+
+% Off-path support edges (traversed twice: thick orange)
+\draw[line width=1.4pt, draw=oiOrange] (u) -- node[right, xshift=1pt, font=\scriptsize, text=oiOrange] {twice} (s1);
+\draw[line width=1.4pt, draw=oiOrange] (z) -- node[right, xshift=1pt, font=\scriptsize, text=oiOrange] {twice} (s2);
+\draw[line width=1.4pt, draw=oiOrange] (b) -- node[right, xshift=1pt, font=\scriptsize, text=oiOrange] {twice} (s3);
+
+% Boundary vertex labels well inside top border (y=7.28 vs border y=7.88)
+\node[font=\scriptsize, text=oiGreen, anchor=south] at (3.25, 7.18) {entry $v_{i,p}$};
+\node[font=\scriptsize\bfseries, text=oiOrange, anchor=south] at (5.35, 7.18) {split $v_{i,x}$};
+\node[font=\scriptsize, text=oiGreen, anchor=south] at (7.45, 7.18) {exit $v_{i,q}$};
+
+% Compact algebraic identity box centered vertically at y=6.02 (fits completely inside [4.15, 7.88]!)
+\node[stage, fill=white, draw=oiBlue, text width=7.55cm, align=left, anchor=west, inner sep=6pt] at (8.75, 6.02) {
+    \textbf{Exact Cost \& Algebra} ($\tilde{d}_i(v) = \delta_i + d_i(r_i,v)$):\\[5pt]
+    1.\ \textbf{Internal length:}\; $L_i(p,q) = 2w_i(H_i[p,q]) - d_i(a,b)$\\[4pt]
+    2.\ \textbf{Module cost:}\; $c_i(p,q) = \tilde{d}_i(a) + L_i(p,q) + \tilde{d}_i(b)$\\[4pt]
+    3.\ \textbf{Reversal symmetry:}\; $c_i^{\leftarrow}(p,q) = c_i(p,q)$\\[4pt]
+    4.\ \textbf{Split surcharge / Merge saving at $z = v_{i,x}$:}\\[2pt]
+    \hspace*{1.0em}$c_i(p,x) + c_i(x,q) - c_i(p,q) = 2\big(\delta_i + d_i(r_i,z)\big)$
+};
+
+% =========================================================================
+% PANEL (b): Integrated Exact, Lower-Bound, and Heuristic Architecture
+% =========================================================================
+\node[anchor=west, font=\normalsize\bfseries, text=oiSlate] at (0, 3.68)
+    {(b) Integrated Exact MIP, Certified DFF Lower-Bound, Bicriteria, and SFM-IDFS Architecture};
+
+\draw[draw=oiGrey!55, rounded corners=4pt, thick, fill=white]
+    (0, -3.55) rectangle (16.8, 3.38);
+
+% Input block on left
+\node[stage, fill=bgSlate, draw=oiSlate, text width=2.45cm, minimum height=2.2cm] (inp) at (1.58, 0.20) {
+    \textbf{Forest Input}\\[4pt]
+    $\mathcal{F}=\{T_1,\ldots,T_n\}$\\
+    Portals $\delta_i \ge 0$\\
+    Contours $D_i$\\
+    Budget $B$
+};
+
+% Input bus spine at x = 3.30
+\coordinate (spine) at (3.30, 0.20);
+\draw[thick, draw=oiSlate] (inp.east) -- (spine);
+
+% --- Track 1 (Top: y = +2.20) ---
+\node[stage, fill=bgBlue, draw=oiBlue, text width=3.85cm, minimum height=1.28cm] (lb) at (5.80, 2.20) {
+    \textbf{Certified Lower Bounds}\\[2pt]
+    Volume $K_{\mathrm{vol}}$, Single-Tree $K_{\mathrm{comp}}$\\
+    DFF Paths $U^{(1)}\!\dots U^{(4)}$
+};
+\node[stage, fill=bgBlue, draw=oiBlue, text width=4.20cm, minimum height=1.28cm] (mip) at (10.55, 2.20) {
+    \textbf{Two-Pass HiGHS MIP}\\[2pt]
+    Layered Flow (\textsc{IDFS-MIP})\\
+    Relaxed (\textsc{NoPrec-MIP}, PoP)
+};
+
+% --- Track 2 (Middle: y = +0.20) ---
+\node[stage, fill=bgGreen, draw=oiGreen, text width=3.85cm, minimum height=1.28cm] (dp) at (5.80, 0.20) {
+    \textbf{Local Min-Cost DP}\\[2pt]
+    Exact $g_i(m_i)$ per component\\
+    $O(\sum_i m_i^2)$ polynomial time
+};
+\node[stage, fill=bgGreen, draw=oiGreen, text width=4.20cm, minimum height=1.28cm] (bidfs) at (10.55, 0.20) {
+    \textbf{Bicriteria \textsc{B-IDFS}}\\[2pt]
+    Ready-Set Largest-Fit Packing\\
+    Proved $\xi=\xi^\star,\; K \le 2K^\star{-}1$
+};
+
+% --- Track 3 (Bottom: y = -1.80) ---
+\node[stage, fill=bgOrange, draw=oiOrange, text width=3.85cm, minimum height=1.28cm] (init) at (5.80, -1.80) {
+    \textbf{Candidate Chain Pool}\\[2pt]
+    MinCost, Root-Return,\\
+    Balanced, Best-Order CC
+};
+\node[stage, fill=bgOrange, draw=oiOrange, text width=4.20cm, minimum height=1.28cm] (sfm) at (10.55, -1.80) {
+    \textbf{SFM-IDFS Local Search}\\[2pt]
+    Split--Flip Candidates + Merge\\
+    Precedence-Ready Repacking
+};
+
+% Output Independent Verifier on right
+\node[stage, fill=bgPurple, draw=oiPurple, text width=2.45cm, minimum height=3.1cm] (ver) at (15.15, 0.20) {
+    \textbf{Independent}\\[-1pt]
+    \textbf{Verifier}\\[5pt]
+    (I1) Token cover\\
+    (I2) Precedence\\
+    (I3) Reversal\\
+    (I4) Load $\le B$\\
+    (I5) Forest inv.\\[4pt]
+    \textbf{Certified $\mathcal{S}$}
+};
+
+% Orthogonal spine connections
+\draw[arrow] (spine) |- (lb.west);
+\draw[arrow] (spine) -- (dp.west);
+\draw[arrow] (spine) |- (init.west);
+
+% Horizontal intra-track connections
+\draw[arrow, draw=oiBlue]   (lb.east) -- (mip.west);
+\draw[arrow, draw=oiGreen]  (dp.east) -- (bidfs.west);
+\draw[arrow, draw=oiOrange] (init.east) -- (sfm.west);
+
+% Orthogonal feedback loop strictly inside Panel (b) beneath Track 3
+\draw[arrow, draw=oiOrange]
+    (sfm.south) -- (10.55, -2.92) -| (init.south);
+\node[font=\footnotesize\bfseries, text=oiOrange, anchor=north] at (8.18, -2.96)
+    {accept iff $\langle K(\mathcal{S}),\xi(\mathcal{S})\rangle_{\mathrm{lex}}$ strictly improves ($r \le R_{\max}$)};
+
+% Orthogonal merge spine into Independent Verifier (x = 13.30)
+\coordinate (outBus) at (13.30, 0.20);
+\draw[thick, draw=oiBlue]   (mip.east) -| (outBus);
+\draw[thick, draw=oiGreen]  (bidfs.east) -- (outBus);
+\draw[thick, draw=oiOrange] (sfm.east) -| (outBus);
+\draw[arrow] (outBus) -- (ver.west);
+
+\end{tikzpicture}
+\end{document}

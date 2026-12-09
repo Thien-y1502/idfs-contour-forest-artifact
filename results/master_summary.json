@@ -1,0 +1,30 @@
+{
+  "total_runtime_sec": 427.77,
+  "total_benchmark_evals": 552,
+  "block1": {
+    "algebra_trees": 78,
+    "algebra_intervals": 2958,
+    "algebra_splits": 7938,
+    "algebra_failures": 0,
+    "reduction_checks": 120,
+    "reduction_mismatches": 0
+  },
+  "block2": {
+    "f2_N60_ratio": 1.9666666666666666,
+    "pop_max_ratio": 1.5
+  },
+  "block3_small_count": 24,
+  "block3_medium_count": 60,
+  "block3_mip_prec_opt_pct": 85.0,
+  "block3_mip_noprec_opt_pct": 60.0,
+  "block3_pop_mean": 0.9914534702769997,
+  "block3_pop_max": 1.25,
+  "block3_pop_strict_gt1_pct": 1.6666666666666667,
+  "block3_dff_tighter_pct": 40.0,
+  "block4_count": 96,
+  "block4_wilcoxon_ccsplit_vs_ccrepack_p": 1.1372725656979623e-07,
+  "block4_wilcoxon_sfm_vs_cc_p": 7.331507065735523e-14,
+  "block5_count": 192,
+  "block6_count": 120,
+  "block7_count": 60
+}
