@@ -1,7 +1,16 @@
-"""Reproduce publication figures (Fig 3 - Fig 7) from verified CSV outputs."""
+"""Generate Stage-6 Publication-Grade Figures (Fig 3 - Fig 7) for 40_IDFS (Elsevier cas-sc / COR).
+
+Strictly enforces:
+- Elsevier cas-sc STIXGeneral serif typography + mathtext.fontset='stix'
+- Okabe-Ito colorblind-safe palette with distinct markers and linestyles
+- ZERO legends inside plot data (all legends placed cleanly above axes)
+- ZERO inset_axes, ZERO overlapping labels, ZERO jagged discrete-index lines
+- Traceable export: Type-42 PDF + SVG + 300/600 DPI PNG
+"""
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Sequence, Tuple
 
@@ -12,33 +21,14 @@ import numpy as np
 import pandas as pd
 
 BASE = Path(__file__).resolve().parent
+if str(BASE) not in sys.path:
+    sys.path.insert(0, str(BASE))
+import q1_figure_kit as qk
 RES = BASE / "results"
-OUT = BASE / "figures" / "rendered"
+OUT = BASE / "figures" / "compiled"
 OUT.mkdir(parents=True, exist_ok=True)
 
-OI = {
-    "blue": "#0072B2", "orange": "#D55E00", "green": "#009E73", "purple": "#CC79A7",
-    "gold": "#B87D00", "sky": "#56B4E9", "slate": "#2C3E50", "grey": "#64748B", "black": "#111827",
-}
-
-def _apply_style(base_font=9.5, title_font=10.0, tick_font=9.0, legend_font=8.5):
-    plt.rcParams.update({
-        "font.family": "serif",
-        "font.serif": ["STIXGeneral", "Times New Roman", "DejaVu Serif"],
-        "mathtext.fontset": "stix",
-        "font.size": base_font, "axes.titlesize": title_font, "axes.titleweight": "bold",
-        "axes.labelsize": base_font, "xtick.labelsize": tick_font, "ytick.labelsize": tick_font,
-        "legend.fontsize": legend_font, "legend.frameon": True, "legend.facecolor": "white",
-        "legend.edgecolor": "#CBD5E1", "axes.linewidth": 0.9, "axes.edgecolor": "#334155",
-        "pdf.fonttype": 42, "ps.fonttype": 42, "svg.fonttype": "none",
-    })
-
-class _QK:
-    @staticmethod
-    def apply_style(_preset, base_font=9.5, title_font=10.0, tick_font=9.0, legend_font=8.5):
-        _apply_style(base_font, title_font, tick_font, legend_font)
-
-qk = _QK()
+OI = qk.OI
 
 
 def boot_ci95(arr: Sequence[float], seed: int = 2026) -> Tuple[float, float, float]:
@@ -291,7 +281,7 @@ def make_fig5_budget_and_topology() -> None:
 
     ax2.set_xticks(fx)
     ax2.set_xticklabels([lbl for _, lbl in fams], fontsize=8.0)
-    ax2.set_ylabel(r"Mean gap to certified $\mathrm{LB}_{\mathrm{DFF}}$ (%)")
+    ax2.set_ylabel(r"Mean gap to certified $K_{\mathrm{LB}}$ (%)")
     ax2.set_title("(b) Topology & Municipal Feeder Benchmarks", pad=8)
     ax2.grid(axis="y", linestyle=":", alpha=0.5, zorder=0)
     ax2.spines["top"].set_visible(False)
@@ -368,13 +358,13 @@ def make_fig6_adversarial_and_lambda() -> None:
 
 
 def make_fig7_scalability() -> None:
-    qk.apply_style("elsevier_cassc", base_font=9.5, title_font=10.0, tick_font=9.0, legend_font=8.0)
+    qk.apply_style("elsevier_cassc", base_font=10.0, title_font=10.5, tick_font=9.5, legend_font=8.6)
     df = pd.read_csv(RES / "scalability_large.csv")
     ns = sorted(df["n_comp"].unique())
     xs = np.arange(len(ns))
-    v_labels = [f"{n}\n(~{int(round(df[df['n_comp']==n]['total_vertices'].mean()))} V)" for n in ns]
+    v_labels = [f"{n}\n(~{int(np.floor(df[df['n_comp']==n]['total_vertices'].mean() + 0.5))} V)" for n in ns]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.95, 3.55))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.65, 3.55))
 
     # Panel (a): Clean discrete-x runtime scaling (log y, zero jagged x-clusters!)
     t_series = [
@@ -393,14 +383,14 @@ def make_fig7_scalability() -> None:
 
     ax1.set_yscale("log")
     ax1.set_xticks(xs)
-    ax1.set_xticklabels(v_labels, fontsize=8.0)
+    ax1.set_xticklabels(v_labels, fontsize=8.6)
     ax1.set_xlabel("Components $n$ (mean total vertices)")
     ax1.set_ylabel("Planning runtime (s, log scale)")
     ax1.set_title("(a) Runtime Scaling up to $n=64$ Sectors", pad=8)
     ax1.grid(True, which="major", linestyle=":", alpha=0.5)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
-    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.36), ncol=2, frameon=True, fontsize=7.8)
+    ax1.legend(loc="upper center", bbox_to_anchor=(0.5, -0.36), ncol=2, frameon=True, fontsize=8.4)
 
     # Panel (b): Certified Gap_LB (%) scaling up to n = 64
     g_series = [
@@ -417,14 +407,14 @@ def make_fig7_scalability() -> None:
         ax2.fill_between(xs, ylo, yhi, color=color, alpha=0.14, zorder=2)
 
     ax2.set_xticks(xs)
-    ax2.set_xticklabels(v_labels, fontsize=8.0)
+    ax2.set_xticklabels(v_labels, fontsize=8.6)
     ax2.set_xlabel("Components $n$ (mean total vertices)")
-    ax2.set_ylabel(r"Certified gap to $\mathrm{LB}_{\mathrm{DFF}}$ (%)")
+    ax2.set_ylabel(r"Certified gap to $K_{\mathrm{LB}}$ (%)")
     ax2.set_title("(b) Certified Optimality Gap Scaling", pad=8)
     ax2.grid(True, linestyle=":", alpha=0.5)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
-    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.36), ncol=2, frameon=True, fontsize=7.8)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.5, -0.36), ncol=2, frameon=True, fontsize=8.4)
 
     fig.tight_layout(w_pad=1.5)
     export_fig(fig, "fig7_scalability_large")

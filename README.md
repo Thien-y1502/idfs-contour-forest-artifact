@@ -15,6 +15,8 @@ Official open-source reproducibility artifact for:
 - `run_all_experiments.py`, `extract_tables_ledger.py`, `plot_all_figures.py`: End-to-end 7-block benchmark runner (552 forest instances), statistical ledger extractor, and figure reproduction suite.
 - `results/`: Verified CSV and JSON outputs from the manuscript.
 - `figures/tikz_src/`: Standalone LaTeX/TikZ source files for Figures 1 and 2.
+- `figures/compiled/`: Finalized publication-grade vector PDF, SVG, and 600 DPI PNG figures (`fig1`--`fig7`) with `provenance.json`.
+- `q1_figure_kit.py` & `SHA256SUMS.txt`: Shared publication plotting kit and SHA-256 integrity manifest.
 
 ## Quick Reproduction
 

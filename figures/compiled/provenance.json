@@ -1,0 +1,22 @@
+{
+  "stem": "fig2_sfm_algebra_flow",
+  "renderer": "LaTeX_TikZ_Standalone_Tectonic_0.17.0",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-09T08:52:11.541663+00:00",
+  "dpi_png": 300,
+  "source_tex": "fig2_sfm_algebra_flow.tikz.tex",
+  "outputs": {
+    "pdf": {
+      "file": "fig2_sfm_algebra_flow.pdf",
+      "sha256": "45bc786a7017fb4ffb338ebf14df37d5629d401dc7a5be96c2e5f1b17a4b3c93"
+    },
+    "png": {
+      "file": "fig2_sfm_algebra_flow.png",
+      "sha256": "9fd289ccc819c8eb3db3908a75ced6e818dbc62d528d8ff5fb03c3a696aced7b"
+    },
+    "svg": {
+      "file": "fig2_sfm_algebra_flow.svg",
+      "sha256": "016c5cdfb569c639391abcd6070feb3c0a2c8c840da537f61f11fa4254039b72"
+    }
+  }
+}
