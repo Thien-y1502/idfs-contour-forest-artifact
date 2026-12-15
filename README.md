@@ -18,6 +18,17 @@ Official open-source reproducibility artifact for:
 - `figures/compiled/`: Finalized publication-grade vector PDF, SVG, and 600 DPI PNG figures (`fig1`--`fig7`) with `provenance.json`.
 - `q1_figure_kit.py` & `SHA256SUMS.txt`: Shared publication plotting kit and SHA-256 integrity manifest.
 
+## Quick CPU Start (scikit-learn / NumPy / SciPy — No PyTorch Required)
+
+To run the lightweight CPU verification script — executing live $O(L^2)$ contour-fragment DFF dynamic programming, exact Factor-Two / Price-of-Precedence / Portal-Barrier formula parity checks, Wilcoxon ablation statistics, and `scikit-learn` structural feature diagnostics without needing PyTorch, NetworkX, Pandas, or HiGHS re-solves:
+
+```bash
+pip install -r requirements_cpu.txt
+python run_sklearn_repro.py
+```
+
+Verified summary metrics and diagnostic figures are written to `outputs_cpu/`.
+
 ## Quick Reproduction
 
 ```bash

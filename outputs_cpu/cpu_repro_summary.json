@@ -1,0 +1,45 @@
+{
+  "repo": "15_IDFS (idfs-contour-forest-artifact)",
+  "elapsed_seconds": 2.226,
+  "live_contour_dp_verification": {
+    "n_trees": 3,
+    "budget": 20,
+    "portal_cost": 2,
+    "w_min_per_tree": 48,
+    "single_tree_min_routes_kappa": 3,
+    "forest_lb_vol": 8,
+    "forest_lb_dff_u1": 9,
+    "forest_lb_dff_u2": 9,
+    "dff_strictly_tighter_than_vol": true
+  },
+  "theorem_formula_max_errors": {
+    "factor_two_2N_minus_2_over_N": 0.0,
+    "price_of_precedence_star_floor_3r_div_2": 0.0,
+    "portal_split_barrier_4_plus_2delta": 0.0
+  },
+  "exact_mip_instances": 84,
+  "exact_mip_prec_optimal_pct": 89.29,
+  "dff_strictly_tighter_than_vol_pct": 30.95,
+  "ablation_n": 96,
+  "wilcoxon_sfm_vs_cc_p": 3.6657535328677616e-14,
+  "wilcoxon_split_vs_repack_p": 5.6863628284898115e-08,
+  "master_total_benchmark_evals": 552,
+  "sklearn_diagnostics": {
+    "n_instances": 288,
+    "ridge_gapLB_cv_r2": 0.4217,
+    "rf_gapLB_cv_r2": 0.4851,
+    "rf_gapLB_cv_mae": 0.02177,
+    "rf_route_saving_cv_r2": 0.6616,
+    "rf_saving_feature_importances": {
+      "n_comp": 0.1508,
+      "budget": 0.0949,
+      "portal_regime": 0.3895,
+      "dff_lift_ratio": 0.0151,
+      "cc_gap_lb": 0.3497
+    }
+  },
+  "generated_files": [
+    "outputs_cpu\\idfs_dp_tradeoff_and_sklearn.png",
+    "outputs_cpu\\idfs_dp_tradeoff_and_sklearn.pdf"
+  ]
+}

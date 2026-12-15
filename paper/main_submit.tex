@@ -1,0 +1,817 @@
+\documentclass[a4paper,fleqn]{cas-sc}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,tabularx,threeparttable,array,multirow}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{graphicx}
+\usepackage[section]{placeins}
+\usepackage{microtype}
+\usepackage{xurl}
+\urlstyle{same}
+
+\hypersetup{
+  pdftitle={Budgeted Multi-Tree Depth-First Traversal with Contour-Fragment Interleaving: Exact Formulations, Dual-Feasible Lower Bounds, and Local Search},
+  pdfauthor={Bui Phi Hung; Nguyen Minh Tuan},
+  pdfsubject={Operations Research; Combinatorial Optimization; Budgeted Forest Traversal; Mixed-Integer Programming},
+  pdfkeywords={budgeted depth-first search, contour-fragment interleaving, bin packing with item fragmentation, precedence constraints, mixed-integer linear programming, dual-feasible functions}
+}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\Sched}{\mathcal{S}}
+\newcommand{\Mset}{\mathcal{M}}
+\newcommand{\Qset}{\mathcal{Q}}
+\newcommand{\Aset}{\mathcal{A}}
+\newcommand{\BIDFS}{\textsc{B-IDFS}}
+\newcommand{\SFMIDFS}{\textsc{SFM-IDFS}}
+\newcommand{\CIDFS}{\textsc{Closed-block IDFS}}
+\newcommand{\IDFSMIP}{\textsc{IDFS-MIP}}
+\newcommand{\NOPRECMIP}{\textsc{NoPrec-MIP}}
+\newcommand{\lexpair}[1]{\langle #1\rangle}
+\DeclareMathOperator{\routes}{routes}
+\DeclareMathOperator{\cost}{cost}
+\DeclareMathOperator{\res}{res}
+
+% Preserve standard footnotes on first page for CAS front matter
+\makeatletter
+\let\IDFSprintFirstPageNotes\printFirstPageNotes
+\renewcommand{\printFirstPageNotes}{%
+  \begingroup
+  \@ifundefined{H@@footnotetext}{}{\let\@footnotetext\H@@footnotetext}
+  \IDFSprintFirstPageNotes
+  \endgroup
+}
+\makeatother
+
+% Clean Elsevier CAS front-matter email formatting without thumbnail logo
+\ExplSyntaxOn
+\keys_set:nn { stm / mktitle } { nologo = true }
+\RenewDocumentCommand \emailauthor { m m }
+  {
+    \int_gincr:N \g_ead_int
+    \seq_gput_right:Nn \g_stm_ead_seq
+      {
+        { \ttfamily \tl_to_str:n { #1 } }
+        \parsename { #2 }
+        \space\mbox{(\eadauthor)}%
+      }
+  }
+\ExplSyntaxOff
+
+\begin{document}
+\let\WriteBookmarks\relax
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\def\topfraction{0.92}
+\def\bottomfraction{0.85}
+\def\dbltopfraction{0.92}
+\def\dblfloatpagefraction{0.85}
+
+\shorttitle{Budgeted Multi-Tree Depth-First Traversal with Contour-Fragment Interleaving}
+\shortauthors{Hung and Tuan}
+
+\title[mode=title]{Budgeted Multi-Tree Depth-First Traversal with Contour-Fragment Interleaving: Exact Formulations, Dual-Feasible Lower Bounds, and Local Search}
+
+\author[a]{Bui Phi Hung}
+\ead{n23dcat028@student.ptithcm.edu.vn}
+
+\author[a]{Nguyen Minh Tuan}[orcid=0000-0002-4035-1759]
+\cormark[1]
+\ead{minhtuan@ptit.edu.vn}
+
+\affiliation[a]{organization={Quantum Intelligence Algorithms Laboratory, Department of Information Security, Faculty of Information Technology, Posts and Telecommunications Institute of Technology},
+    addressline={11 Nguyen Dinh Chieu, Sai Gon Ward},
+    city={Ho Chi Minh City},
+    postcode={70000},
+    country={Viet Nam}}
+
+\cortext[cor1]{Corresponding author.}
+
+\begin{abstract}
+Budgeted inspection of radial utility networks, pressurized pipeline corridors, and branched cable feeders requires a fleet of depot-returning tours. Each tour must stay within a hard route-length limit while obeying prescribed upstream-to-downstream clearance sequences within every feeder sector. Classical piecemeal depth-first search handles one contiguous contour at a time. Existing operations research models for bin packing with precedence constraints or item fragmentation treat item sizes as fixed or split surcharges as exogenous. This study formulates and solves multi-tree budgeted depth-first traversal with endogenous contour-fragment interleaving and nonnegative depot-to-root portal distances. Within each rooted tree, any contiguous contour fragment obeys a two-boundary cost identity. Under that identity, both the split surcharge and the same-tree merge recovery equal exactly twice the depot-to-vertex distance at the cut boundary. Building on this algebra, the paper introduces a two-pass route-layered mixed-integer linear programming formulation solved via HiGHS, along with a precedence-relaxed formulation that measures the price of precedence. The study also develops polynomial-time lower bounds from dual-feasible functions over component shortest-path graphs, a generalized $(2,1)$-bicriteria approximation algorithm, and a verified split--flip--merge local search heuristic. Theoretical analysis establishes NP-completeness across restricted forest classes and a tight asymptotic factor-two separation against component-contiguous schedules. The analysis further derives a portal-shifted operational threshold for nonroot splits and proves tight bounds on the price of precedence, which stays strictly below two and attains three-halves exactly on alternating-weight stars. Computational testing covers 552 forest instances across exact small and medium benchmarks, controlled split-enabled versus split-disabled ablations, four budget tightness levels, five structural families including spatial municipal feeder networks, and large forests up to 64 sectors. All tests confirm every identity with zero verification errors. Dual-feasible bounds tighten the classical volume bound on 40.0\% of medium forests, and HiGHS certifies exact optima on 85.0\% of medium forests where empirical precedence overhead averages 0.69\%. Enabling splits from identical starting segmentations yields statistically significant route reductions ($p = 1.14 \times 10^{-7}$). Full split--flip--merge reduces route count by 6.49\% on average and stays within 1.38\% of exact optima. All source code, solver models, and benchmark generators are released openly to support full reproducibility.
+\end{abstract}
+
+\begin{keywords}
+Budgeted depth-first search \sep Contour-fragment interleaving \sep Bin packing with item fragmentation \sep Precedence constraints \sep Mixed-integer linear programming \sep Dual-feasible functions
+\end{keywords}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Inspection, fault isolation, and staged commissioning across radial municipal infrastructure---such as pressurized water distribution feeders, branched gas pipelines, and medium-voltage cable sectors---often require an offline fleet of distance-limited tours. Each tour departs from and returns to a central operations depot. Every sector is modeled as a rooted weighted tree $T_i$ linked to the common depot $r_0$ through a nonnegative arterial portal stem of length $\delta_i \ge 0$. Safety and operational rules often fix a depth-first traversal contour $D_i$ within each sector. Staged upstream-to-downstream pressure testing, sequential valve verification, and replayable robotic inspection logs bar clearing downstream lateral branches before upstream contour sections along the same feeder are verified. Distinct feeder sectors, however, operate independently without cross-sector precedence. When one tour cannot cover an entire sector within the hard route-length budget $B$, the planner must make two coupled decisions. First, the planner must partition each local contour into depot-returning fragments. Second, the planner must pack fragments from multiple sectors into shared tours to minimize the primary fleet size (route count $K$) and secondary total travel distance ($\xi$).
+
+A concrete three-sector example shows why endogenous fragmentation and cross-sector interleaving matter even when the entire forest is known offline. Consider three weighted trees sharing a common depot $r_0$ under budget $B = 40$ with zero portal distance ($\delta_i = 0$), as illustrated in Figure~\ref{fig:intro-split}. Sectors $T_1$ and $T_2$ consist of single feeder edges of weights $12$ and $11$, requiring round-trip costs $24$ and $22$, respectively. Sector $T_3$ contains a trunk edge $(r_3, c)$ of weight $2$ branching into two leaves: $u$ (weight $6$, scheduled first) and $v$ (weight $7$, scheduled second). This sector has an unsplit contour cost of $30$. Under any component-contiguous schedule or complete-block relocation rule that keeps $T_3$ intact, the full cost $30$ exceeds both residual capacities ($16$ on Route~1 and $18$ on Route~2). That forces $K = 3$ routes with total travel distance $\xi = 76$. In contrast, cutting the contour of $T_3$ at internal vertex $c$ (depth $d_3(r_3,c)=2$) splits $T_3$ into two valid contour fragments: prefix $F_3^{(1)}$ costing $16$ and suffix $F_3^{(2)}$ costing $18$. The suffix can run in physical reverse so the vehicle travels $r_3 \to v \to c \to r_3$ without violating progress precedence. Packing $F_3^{(1)}$ into Route~1 and $F_3^{(2)}$ into Route~2 removes an entire route ($K = 2$, a $33.3\%$ fleet reduction). The split adds exactly $16 + 18 - 30 = 4 = 2(\delta_3 + d_3(r_3,c))$ units of travel distance ($\xi = 80$). Under an operational cost $J_\lambda = \xi + \lambda K$ with per-route launch overhead $\lambda$, fragment splitting yields strictly lower operational cost whenever $\lambda > 4 + 2\delta_3$.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig1.pdf}
+\caption{Motivating split-barrier forest and route consolidation trade-off. Panel~(a) depicts three rooted feeder trees linked to depot $r_0$ via nonnegative portal stems $\delta_i \ge 0$, shown for $\delta_i = 0$ and budget $B = 40$. Panel~(b) contrasts complete-block scheduling ($K = 3$, $\xi = 76$) with endogenous nonroot splitting and reversal at vertex $c$ ($K = 2$, $\xi = 80$), which saves one route at an exact distance surcharge of $2(\delta_3 + d_3(r_3,c))$.}
+\label{fig:intro-split}
+\end{figure}
+
+The example in Figure~\ref{fig:intro-split} also clarifies two structural features of operations research practice. First, attaching $n$ rooted trees to a common depot $r_0$ via portal edges of length $\delta_i \ge 0$ creates a single combined tree rooted at $r_0$. Imposing one global depth-first contour on that combined tree locks the sector order into component-contiguous progress. Treating the input as a forest of $n$ independent local contours removes cross-sector precedence and allows arbitrary cross-component interleaving. Allowing positive portal costs $\delta_i > 0$ extends the zero-portal special case by penalizing even root-level splits by $2\delta_i$, which captures real transit between the central depot and distant district valves. Second, tour costs are additive across depot-returning excursions in an offline setting. Local contour precedence along each tree $T_i$ is therefore the defining constraint separating this model from unrestricted fragment packing. Measuring both the gain of endogenous splitting under precedence and the exact route penalty of enforcing precedence---the price of precedence---forms the core scientific goal of this study.
+
+Accordingly, this study asks three linked operations research questions. How much can endogenous contour-fragment interleaving cut route count and operational cost for budgeted multi-tree depth-first traversal with portal costs $\delta_i \ge 0$? How tight are exact mathematical programming models and dual-feasible lower bounds for solving and certifying this problem? Finally, what route penalty arises from enforcing local contour precedence?
+
+Answering these questions yields five integrated methodological and empirical contributions. First, the study develops a portal-aware contour-fragment algebra. This algebra establishes an exact two-boundary cost identity, reversal invariance, split surcharge $2(\delta_i + d_i(r_i,z))$, same-tree merge recovery, and canonical route normalization, uniting all cost accounting into a closed-form fragmentation potential. Second, the paper builds a two-pass route-layered network-flow mixed-integer linear program (\IDFSMIP{}) and a precedence-relaxed counterpart (\NOPRECMIP{}) solved via HiGHS. Alongside these exact models, polynomial-time dual-feasible function (DFF) shortest-path lower bounds certify optimality gaps on large forests without branch-and-bound search. Third, theoretical analysis proves a generalized $(2,1)$-bicriteria approximation bound for arbitrary component counts and nonnegative portals. The analysis also consolidates the complexity boundary (weak and strong NP-completeness, absence of an FPTAS, and an absolute $3/2$ approximation barrier) and derives a portal-shifted split-barrier threshold $\lambda^\star(\delta) = 4 + 2\delta$. In addition, the proofs establish tight bounds on the price of precedence: $1 \le K^\star_{\mathrm{Prec}} / K^\star_{\mathrm{NoPrec}} < 2$ universally, with an exact $3/2$ ratio attained on alternating-weight stars. Fourth, the paper designs a verified split--flip--merge local search (\SFMIDFS{}) and runs a 552-instance computational study. The study covers exact HiGHS benchmarking, a controlled split-enabled versus split-disabled ablation from identical starting segmentations, a paired four-level budget tightness sweep, five structural forest families including 2D spatial municipal feeder networks with empirical $\lambda$-policy curves, and scalability tests up to 64 sectors and over 1,500 vertices. Fifth, all solver implementations, independent schedule verifiers, and benchmark generators are released publicly to support full reproducibility.
+
+The remainder of the paper proceeds as follows. Section~\ref{sec:related} positions contour-fragment interleaving within the operations research and algorithmic routing literature. Section~\ref{sec:model} defines the generalized portal-cost model and establishes the contour-fragment algebra. Section~\ref{sec:algorithms} presents the exact MIP formulations, certified DFF lower bounds, $(2,1)$-bicriteria algorithm, and \SFMIDFS{} heuristic. Section~\ref{sec:complexity} derives the complexity boundaries, adversarial separations, and price-of-precedence theorems. Section~\ref{sec:experiments} reports all computational verification, exact MIP, ablation, sensitivity, infrastructure, and scalability results. Section~\ref{sec:discussion} interprets managerial trade-offs and limitations, and Section~\ref{sec:conclusion} summarizes the study.
+
+\section{Related literature and structural positioning}\label{sec:related}
+
+Budgeted multi-tree depth-first traversal connects five established research streams: piecemeal graph exploration, route-first/cluster-second routing, bin packing with precedence constraints, bin packing with item fragmentation, and distance-constrained arc or tree routing. Classical depth-first search \cite{Tarjan1972} and iterative deepening \cite{Korf1985} visit connected graphs without energy or return budgets. Energy-constrained exploration began with piecemeal learning and robot exploration \cite{Betke1995,Awerbuch1999}, where a mobile agent repeatedly returns to a home base before exhausting a fuel limit $B$. Recent studies formalized energy-constrained depth-first search on trees and multi-robot exploration \cite{Das2018,DasDereniowskiKarousatou2018,Das2024}, alongside online constant-factor coverage policies \cite{DuttaSharma2023}. Early work on merging two weighted trees under piecemeal DFS \cite{TuanSonVan2025} handled tree contours sequentially without general fragment algebra, exact integer programming, or multi-tree packing bounds. Piecemeal exploration focuses mainly on online discovery of unknown graphs. In contrast, this study examines offline fleet scheduling across known multi-sector forests where staged clearance rules fix each local contour.
+
+In vehicle and arc routing, Beasley \cite{Beasley1983} introduced the route-first/cluster-second (RFCS) framework, which Prins, Lacomme, and Prodhon \cite{Prins2014} surveyed in detail. RFCS builds one giant tour and partitions the sequence optimally into feasible vehicle routes via a shortest-path split step. Vidal \cite{Vidal2016} accelerated that split procedure to linear time for capacitated routing. Arc routing on street and utility networks builds on Eulerian matching \cite{EdmondsJohnson1973}, memetic splitting procedures \cite{Lacomme2004}, and modern taxonomies \cite{Corberan2020}. For a single component ($n=1$), finding a minimum-cost contour segmentation in this model resembles an RFCS split step along a fixed Euler contour. For $n \ge 2$ components, however, RFCS commits to one giant tour order across all sectors before splitting, mirroring component-contiguous PDFS. The contour-fragment model decouples local contours across trees so fragments from separate trees can split endogenously and interleave across shared routes.
+
+From a packing perspective, assigning contour fragments to distance-limited routes links directly to two operations research branches. The first branch is the bin packing problem with precedence constraints (BP-PC). Dell'Amico, D\'iaz D\'iaz, and Iori \cite{DellAmico2012} solved BP-PC via exact branch-and-bound and lower bounds, and Pereira \cite{Pereira2016} extended those procedures. In BP-PC, item sizes stay fixed exogenously and a directed acyclic graph restricts bin indices. Classical bin packing approximations \cite{Johnson1973,LeeLee1985} and knapsack methods \cite{MartelloToth1990} do not model endogenous item splitting. The second branch is bin packing with item fragmentation (BP-FI), introduced by Mandal, Chakrabarti, and Ghose \cite{Mandal1998} and Menakerman and Rom \cite{MenakermanRom2001}. Shachnai, Tamir, and Yehezkely \cite{Shachnai2006} and LeCun et al. \cite{LeCun2015} analyzed approximation schemes for BP-FI, while Casazza and Ceselli \cite{CasazzaCeselli2014} developed exact arc-flow and branch-and-price models. In BP-FI, splitting an item adds a fixed header overhead or faces a cut-count cap without tree-metric structure or precedence chains. Exact bin-packing solvers draw heavily on arc-flow and column-generation models \cite{Valerio1999,Delorme2016}, modern dual-simplex MIP engines such as HiGHS \cite{HuangfuHall2018}, and dual-feasible function (DFF) lower bounds established by Fekete and Schepers \cite{FeketeSchepers2001} and surveyed by Clautiaux, Alves, and Val\'erio de Carvalho \cite{Clautiaux2010}.
+
+A fifth related stream covers distance-constrained and split-delivery routing on trees. Distance-constrained vehicle routing on tree metrics admits constant-factor approximations \cite{NagarajanRavi2012,Dufay2023}. Capacitated tree routing admits a tight $4/3$ approximation \cite{Becker2018} and a PTAS \cite{MathieuZhou2022}, alongside min-max $p$-traveling salesmen models on trees \cite{AverbakhBerman2002}. Split delivery vehicle routing (SDVRP) shows that splitting customer demand across routes can cut fleet size \cite{DrorTrudeau1989}, leading to tabu search, matheuristic, and exact branch-and-cut-and-price methods \cite{Archetti2006,Archetti2008,Gamst2024}. Dynamic tree structures such as link-cut trees and top trees \cite{SleatorTarjan1983,Frederickson1997,Alstrup2005} maintain path decompositions quickly, yet do not handle multi-route budget packing.
+
+\begin{table}[ht!]
+\caption{Structural positioning of contour-fragment IDFS relative to closely related operations research and algorithmic routing problem families.}
+\label{tab:literature-positioning}
+\centering
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}P{0.21\linewidth}P{0.15\linewidth}P{0.16\linewidth}P{0.18\linewidth}Y@{}}
+\toprule
+Problem family & Key references & Item / route splitting & Precedence structure & Cost geometry and distinguishing feature \\
+\midrule
+Piecemeal / Energy-constrained DFS & \cite{Betke1995,Awerbuch1999,Das2018,Das2024} & Depot returns along one contour & Single online frontier & Single tree or graph; no cross-component offline fragment packing \\
+Route-First / Cluster-Second (RFCS) & \cite{Beasley1983,Prins2014,Vidal2016} & Split one giant tour & Total tour sequence & Fixed global order across components; no cross-sector interleaving \\
+Bin Packing with Precedence (BP-PC) & \cite{DellAmico2012,Pereira2016} & None (indivisible items) & General DAG on items & Exogenous fixed item weights; no tree-depth split surcharge \\
+Bin Packing with Fragmentation (BP-FI) & \cite{Mandal1998,LeCun2015,CasazzaCeselli2014} & Arbitrary or capped cuts & None & Constant or size-independent split overhead; no same-tree merge recovery \\
+Tree DVRP / Split Delivery VRP & \cite{NagarajanRavi2012,Dufay2023,DrorTrudeau1989,Gamst2024} & Split customer demand & None & Unrestricted visit sequence; no local DFS clearance order \\
+Contour-Fragment IDFS (this study) & This paper & Endogenous vertex cuts on contours & Local chain per tree; none across trees & Exact depth-plus-portal surcharge $2(\delta_i + d_i(r_i,z))$, exact same-tree merge recovery, and DFF-certified MIP bounds \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+As summarized in Table~\ref{tab:literature-positioning}, this study fills a clear structural gap. Existing BP-PC models enforce precedence over indivisible fixed items, whereas BP-FI models allow fragmentation with exogenous overhead and no precedence. Contour-fragment IDFS combines both dimensions on weighted rooted forests. Item boundaries arise from endogenous contour cuts, and split surcharges equal the exact portal-augmented tree depth $2(\delta_i + d_i(r_i,z))$. Adjacent same-tree fragments on a shared route recover that exact surcharge through merging. Meanwhile, local contour precedence holds within each component while allowing unrestricted cross-component interleaving.
+
+\section{Problem formulation and generalized contour-fragment algebra}\label{sec:model}
+
+\subsection{Generalized weighted forest and portal-cost model}\label{sec:forest-model}
+
+Let $\F = \{T_1, \dots, T_n\}$ denote a forest of $n \ge 1$ vertex-disjoint rooted weighted trees. Each component $T_i = (V_i, E_i, w_i, r_i)$ has positive integer edge weights $w_i : E_i \to \mathbb{Z}_{>0}$ and a designated component root $r_i \in V_i$. Every component root $r_i$ links to a central operations depot $r_0$ through an arterial portal stem of nonnegative integer length $\delta_i \in \mathbb{Z}_{\ge 0}$, collected in the portal vector $\bm{\delta} = (\delta_1, \dots, \delta_n)$. For any vertex $v \in V_i$, let $d_i(u,v)$ denote the unique tree-path distance between $u, v \in V_i$, and let $h(T_i) = \max_{v \in V_i} d_i(r_i, v)$ denote the internal tree height. The depot-to-vertex distance is defined by Equation~\eqref{eq:depot-depth}:
+\begin{equation}\label{eq:depot-depth}
+    \tilde{d}_i(v) = \delta_i + d_i(r_i, v), \qquad v \in V_i.
+\end{equation}
+Setting $\bm{\delta} = \bm{0}$ in Equation~\eqref{eq:depot-depth} recovers the zero-portal special case $\tilde{d}_i(v) = d_i(r_i, v)$. Positive portals $\delta_i > 0$ model spatially separated sectors located at nonzero arterial transit distance from the depot. Let $w_i(T_i) = \sum_{e \in E_i} w_i(e)$ and $w(\F) = \sum_{i=1}^n w_i(T_i)$. Every tour begins and ends at $r_0$ and must obey a hard integer route-length budget $B$ satisfying the generalized reachability condition
+\begin{equation}\label{eq:height-cond}
+    B \ge 2 \max_{1 \le i \le n} \big(\delta_i + h(T_i)\big).
+\end{equation}
+Condition~\eqref{eq:height-cond} is necessary and sufficient for every edge traversal in $\F$ to be reachable from $r_0$ and returnable to $r_0$ within one tour.
+
+Each tree $T_i$ carries a fixed ordered adjacency (child list) defining a deterministic depth-first Euler contour in Equation~\eqref{eq:contour}:
+\begin{equation}\label{eq:contour}
+    D_i = (v_{i,0}, v_{i,1}, \dots, v_{i,m_i}), \qquad v_{i,0} = v_{i,m_i} = r_i, \quad m_i = 2|E_i|.
+\end{equation}
+The $t$-th directed contour token $\tau_{i,t} = (v_{i,t-1}, v_{i,t})$ along $D_i$ in Equation~\eqref{eq:contour} for $1 \le t \le m_i$ traverses one physical edge of $E_i$. Every physical edge appears twice in $D_i$, once downward and once upward. Let $P_i(t) = \sum_{s=1}^{t} w_i(\{v_{i,s-1}, v_{i,s}\})$ be the prefix contour length, with $P_i(0)=0$ and $P_i(m_i) = 2w_i(T_i)$.
+
+\begin{definition}[Contour fragment and depot-returning module]\label{def:fragment}
+For integers $0 \le p < q \le m_i$, the contiguous contour fragment $F_i[p,q]$ covers contour tokens $\{\tau_{i,p+1}, \dots, \tau_{i,q}\}$, has internal contour length $L_i(p,q) = P_i(q) - P_i(p)$, connected physical edge support $H_i[p,q] \subseteq E_i$, entry vertex $a = v_{i,p}$, and exit vertex $b = v_{i,q}$. Executed as a depot-returning excursion $r_0 \rightsquigarrow r_i \rightsquigarrow a \rightsquigarrow b \rightsquigarrow r_i \rightsquigarrow r_0$, the module incurs load
+\begin{equation}\label{eq:module-cost}
+    c_i(p,q) = \tilde{d}_i(v_{i,p}) + L_i(p,q) + \tilde{d}_i(v_{i,q}) = 2\delta_i + d_i(r_i, v_{i,p}) + L_i(p,q) + d_i(r_i, v_{i,q}).
+\end{equation}
+The set of budget-feasible fragment arcs for component $i$ is $A_i = \{(p,q) \in \mathbb{Z}^2 : 0 \le p < q \le m_i,\; c_i(p,q) \le B\}$.
+\end{definition}
+
+A segmentation of component $i$ is a strictly increasing cut sequence $0 = p_{i,0} < p_{i,1} < \dots < p_{i,s_i} = m_i$ with $(p_{i,j-1}, p_{i,j}) \in A_i$ for all $1 \le j \le s_i$. This sequence yields the ordered module chain $\Mset_i = (M_{i,1}, \dots, M_{i,s_i})$, where $M_{i,j} = F_i[p_{i,j-1}, p_{i,j}]$. A schedule $\Sched = (R_1, \dots, R_K)$ assigns every module $M_{i,j}$ to a route index $\rho(M_{i,j}) \in \{1, \dots, K\}$ so that each route $R_k$ obeys $\sum_{M \in R_k} \cost(M) \le B$. Under the primary precedence-constrained model (contour-IDFS), route assignments along every local chain must be nondecreasing:
+\begin{equation}\label{eq:precedence}
+    1 \le \rho(M_{i,1}) \le \rho(M_{i,2}) \le \dots \le \rho(M_{i,s_i}) \le K, \qquad 1 \le i \le n.
+\end{equation}
+No precedence constraint couples modules from distinct components $i \neq i'$. Dropping Equation~\eqref{eq:precedence} yields the precedence-relaxed contour packing model (\textsc{NoPrec}). In \textsc{NoPrec}, each component still selects a valid contour partition in $A_i$, while fragments may be packed into routes in any order. Schedule quality is measured lexicographically by $\Omega(\Sched) = \lexpair{K(\Sched), \xi(\Sched)}_{\mathrm{lex}}$, where $K(\Sched) = K$ is the route count and $\xi(\Sched) = \sum_{k=1}^{K} \sum_{M \in R_k} \cost(M)$ is total travel distance. Let $K^\star_{\mathrm{Prec}}$ and $K^\star_{\mathrm{NoPrec}}$ denote minimum route counts under the precedence-constrained and precedence-relaxed models, respectively, and let $\xi^\star$ denote minimum contour-model travel distance. Finally, let $J_\lambda(\Sched) = \xi(\Sched) + \lambda K(\Sched)$ denote the scalarized operational cost for per-route launch overhead $\lambda \ge 0$. All symbols appear in Table~\ref{tab:notation}.
+
+\begin{table}[ht!]
+\caption{Principal mathematical notation and operational interpretation.}
+\label{tab:notation}
+\centering
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}P{0.20\linewidth}P{0.44\linewidth}Y@{}}
+\toprule
+Symbol & Mathematical definition & Operational role \\
+\midrule
+$\F = \{T_1,\dots,T_n\}$ & Disjoint rooted weighted trees $T_i=(V_i,E_i,w_i,r_i)$ & Multi-sector infrastructure network \\
+$\bm{\delta} = (\delta_1,\dots,\delta_n)$ & Nonnegative depot-to-root portal lengths & Arterial transit from depot $r_0$ to valve $r_i$ \\
+$\tilde{d}_i(v) = \delta_i + d_i(r_i,v)$ & Depot-to-vertex distance in $T_i$ & Effective access depth governing split cost \\
+$D_i, m_i, B$ & Local DFS contour, step count $2|E_i|$, route budget & Prescribed clearance order and tour limit \\
+$F_i[p,q], c_i(p,q), A_i$ & Contour fragment, depot-returning cost, feasible arc set & Endogenous scheduling unit \\
+$\Phi_{\bm{\delta}}(\Sched), W_0(\F,\bm{\delta})$ & Fragmentation potential and mandatory work $2\sum_i(\delta_i+w_i(T_i))$ & Exact separation of baseline vs.\ split travel \\
+$K^\star_{\mathrm{Prec}}, K^\star_{\mathrm{NoPrec}}, \xi^\star$ & Precedence-constrained and relaxed route optima; min.\ distance & Exact benchmarks and price of precedence \\
+$J_\lambda(\Sched) = \xi + \lambda K$ & Operational objective with per-route launch overhead $\lambda$ & Fleet-size vs.\ distance decision rule \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Generalized contour-fragment algebra}\label{sec:algebra}
+
+Because contour tokens distinguish downward and upward traversals of physical edges, splitting, physically reversing, and merging contour fragments obey closed-form identities valid for every nonnegative portal vector $\bm{\delta} \ge \bm{0}$. Panel~(a) of Figure~\ref{fig:algebra-arch} illustrates the two-boundary support geometry and portal-aware cost accounting.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig2.pdf}
+\caption{Generalized contour-fragment algebra and integrated optimization framework. Panel~(a) shows the two-boundary fragment geometry under nonnegative portal distance $\delta_i \ge 0$, separating single-traversal boundary-path edges from double-traversal off-path support branches. Panel~(b) outlines the unified architecture connecting certified DFF lower bounds, exact two-pass HiGHS MIP solvers, polynomial bicriteria \BIDFS{}, \SFMIDFS{} local search, and the independent invariant verifier.}
+\label{fig:algebra-arch}
+\end{figure}
+
+\begin{theorem}[Portal-aware two-boundary and split--flip--merge algebra]\label{thm:algebra}
+Let $F_i[p,q]$ be any contour fragment of component $T_i$ with portal cost $\delta_i \ge 0$, boundary vertices $a = v_{i,p}$ and $b = v_{i,q}$, and connected support $H_i[p,q]$. Then the following four identities hold exactly:
+(a) Two-boundary internal length: $L_i(p,q) = 2w_i(H_i[p,q]) - d_i(a,b)$, where edges on the unique $a$--$b$ tree path are traversed once and all other support edges in $H_i[p,q]$ are traversed twice.
+(b) Reversal invariance: $F_i[p,q]$ admits a reversed physical boundary-DFS realization from $b$ to $a$ with identical depot-returning cost $c_i^{\leftarrow}(p,q) = c_i(p,q)$.
+(c) Split surcharge and same-tree merge recovery: for any interior contour index $p < x < q$ with vertex $z = v_{i,x}$, replacing $F_i[p,q]$ by adjacent fragments $F_i[p,x]$ and $F_i[x,q]$ preserves the exact token partition $\{p+1,\dots,q\} = \{p+1,\dots,x\} \dot{\cup} \{x+1,\dots,q\}$ and satisfies
+\begin{equation}\label{eq:split-merge}
+    c_i(p,x) + c_i(x,q) - c_i(p,q) = 2\tilde{d}_i(z) = 2\big(\delta_i + d_i(r_i, z)\big).
+\end{equation}
+Conversely, merging consecutive fragments $F_i[p,x]$ and $F_i[x,q]$ assigned to the same route reduces that route's load by exactly $2\tilde{d}_i(z)$.
+(d) Global fragmentation identity: any contour-complete schedule $\Sched$ with component segmentations $0 = p_{i,0} < \dots < p_{i,s_i} = m_i$ has total travel distance
+\begin{equation}\label{eq:fragmentation-global}
+    \xi(\Sched) = W_0(\F,\bm{\delta}) + 2\Phi_{\bm{\delta}}(\Sched), \qquad
+    W_0(\F,\bm{\delta}) = 2\sum_{i=1}^n \big(\delta_i + w_i(T_i)\big), \qquad
+    \Phi_{\bm{\delta}}(\Sched) = \sum_{i=1}^n \sum_{j=1}^{s_i-1} \tilde{d}_i(v_{i,p_{i,j}}).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For part~(a), deleting any edge on the unique $a$--$b$ path disconnects $a$ from $b$, so every $a$--$b$ walk crosses that edge an odd number of times. Since a DFS contour traverses each tree edge at most twice, every path edge in $F_i[p,q]$ has multiplicity one. Deleting any support edge off the $a$--$b$ path leaves $a$ and $b$ in the same connected component, so any walk entering the opposite side must exit before reaching $b$, forcing multiplicity two. Summing one copy of path edges and two copies of off-path edges gives $L_i(p,q) = 2w_i(H_i[p,q]) - d_i(a,b)$. For part~(b), traversing the same walk in reverse from $b$ to $a$ preserves internal length $L_i(p,q)$ and swaps the symmetric depot access terms $\tilde{d}_i(a)$ and $\tilde{d}_i(b)$ in Equation~\eqref{eq:module-cost}, leaving $c_i^{\leftarrow}(p,q) = c_i(p,q)$. For part~(c), prefix telescoping yields $L_i(p,x) + L_i(x,q) = P_i(x)-P_i(p)+P_i(q)-P_i(x) = L_i(p,q)$. Substituting this identity into Equation~\eqref{eq:module-cost} leaves the extra return and re-access terms $\tilde{d}_i(z) + \tilde{d}_i(z) = 2(\delta_i + d_i(r_i,z))$. Rearranging Equation~\eqref{eq:split-merge} establishes the merge recovery. For part~(d), apply Equation~\eqref{eq:split-merge} inductively across the $s_i - 1$ interior cut points of each component $i$. Because the unsplit full contour costs $c_i(0, m_i) = 2\delta_i + 2w_i(T_i)$, summing over $i = 1, \dots, n$ yields Equation~\eqref{eq:fragmentation-global}.
+\end{proof}
+
+Theorem~\ref{thm:algebra} shows a sharp difference between zero and positive portals. When $\delta_i = 0$, splitting at a root return ($v_{i,x} = r_i$) adds zero surcharge, allowing cost-free decomposition of independent root subtrees. When $\delta_i > 0$, even a root-return split pays $2\delta_i > 0$ for an extra round trip along the arterial portal stem. That surcharge tightens the trade-off between splitting flexibility and travel overhead. Meanwhile, physical reversal alone never changes travel cost; reversal lets a suffix fragment begin at the old exit boundary on a later route without altering token progress rank.
+
+\begin{proposition}[Canonical route normalization]\label{prop:canonical}
+Every feasible precedence-constrained contour schedule $\Sched$ can be transformed in polynomial time, without increasing $K(\Sched)$ or $\xi(\Sched)$, into a canonical schedule in which every route contains at most one module from each component $T_i$.
+\end{proposition}
+
+\begin{proof}
+By Equation~\eqref{eq:precedence}, any modules from component $i$ sharing a single route $R_k$ form a consecutive subsequence of $\Mset_i$. Because excursions to distinct components meet only at depot $r_0$, excursions within $R_k$ can be reordered so all modules of component $i$ sit together. Repeatedly applying Theorem~\ref{thm:algebra}(c) merges adjacent intervals of component $i$ into one interval. Each merge lowers the load of $R_k$ by $2\tilde{d}_i(z) \ge 0$ while preserving route feasibility and token coverage.
+\end{proof}
+
+\section{Exact formulations, certified lower bounds, and algorithms}\label{sec:algorithms}
+
+Panel~(b) of Figure~\ref{fig:algebra-arch} outlines the four algorithmic tiers developed in this study. They cover exact mathematical programming models solved by HiGHS, fast polynomial-time DFF lower bounds, a $(2,1)$-bicriteria approximation algorithm, and the verified \SFMIDFS{} local search.
+
+\subsection{Exact two-pass mixed-integer linear programming formulations}\label{sec:mip}
+
+A product-state dynamic program over $\Qset = \prod_{i=1}^n \{0, \dots, m_i\}$ solves small forests ($n \in \{2,3\}$) in $O(n N_Q^2)$ time, where $N_Q = \prod_{i=1}^n (m_i+1)$. State-space growth prevents exact evaluation beyond three components. Proposition~\ref{prop:canonical} enables a compact route-layered network-flow MIP (\IDFSMIP{}) that solves medium multi-tree forests to proven optimality using linear-programming branch-and-bound solvers.
+
+Let $K_{\mathrm{LB}}$ and $K_{\mathrm{UB}}$ be valid lower and upper bounds on $K^\star_{\mathrm{Prec}}$, computed in milliseconds by the DFF bound in Section~\ref{sec:lower-bounds} and \SFMIDFS{} in Section~\ref{sec:sfm}. For each component $i$, compute the shortest hop counts $h_i^{\mathrm{fwd}}(v)$ from $0$ to $v$ and $h_i^{\mathrm{bwd}}(v)$ from $v$ to $m_i$ in the feasible arc DAG $A_i$. A layered state $(i, v, k)$ represents component $i$ at contour index $v$ after route $k \in \{0, \dots, K_{\mathrm{UB}}\}$. That state is reachable only if $h_i^{\mathrm{fwd}}(v) \le k$ and $k + h_i^{\mathrm{bwd}}(v) \le K_{\mathrm{UB}}$. Pruning unreachable states and incident arcs removes no feasible schedule. Let $y_k \in \{0,1\}$ indicate whether route $k \in \{1, \dots, K_{\mathrm{UB}}\}$ is opened. Let $x_{i,p,q,k} \in \{0,1\}$ indicate that route $k$ runs active fragment $(p,q) \in A_i$ between reachable states $(i,p,k-1)$ and $(i,q,k)$, and let $z_{i,v,k} \in \{0,1\}$ denote an idle step keeping component $i$ at position $v$ across route $k$. The route-layered feasible set $\mathcal{P}_{\mathrm{Prec}}(K_{\mathrm{UB}})$ is defined by
+\begin{align}
+    &\sum_{q:(0,q)\in A_i} x_{i,0,q,1} + z_{i,0,1} = 1, && \forall i \in \{1,\dots,n\}, \label{eq:mip-src}\\
+    &\sum_{p:(p,v)\in A_i} x_{i,p,v,k} + z_{i,v,k} = \sum_{q:(v,q)\in A_i} x_{i,v,q,k+1} + z_{i,v,k+1}, && \forall i,\; 1 \le k < K_{\mathrm{UB}},\; v \text{ reachable}, \label{eq:mip-flow}\\
+    &\sum_{p:(p,m_i)\in A_i} x_{i,p,m_i,K_{\mathrm{UB}}} + z_{i,m_i,K_{\mathrm{UB}}} = 1, && \forall i \in \{1,\dots,n\}, \label{eq:mip-sink}\\
+    &\sum_{i=1}^n \sum_{(p,q)\in A_i} c_i(p,q)\, x_{i,p,q,k} \le B\, y_k, && \forall k \in \{1,\dots,K_{\mathrm{UB}}\}, \label{eq:mip-cap}\\
+    &y_k \ge y_{k+1} \;\;(1 \le k < K_{\mathrm{UB}}), \qquad y_k = 1 \;\;(1 \le k \le K_{\mathrm{LB}}), \label{eq:mip-sym}
+\end{align}
+with all variables binary. To perform exact lexicographic minimization $\min \lexpair{K, \xi}_{\mathrm{lex}}$ without numerical big-$M$ ill-conditioning, \IDFSMIP{} runs in two passes. Pass~1 minimizes $\sum_{k=1}^{K_{\mathrm{UB}}} y_k$ over Equations~\eqref{eq:mip-src}--\eqref{eq:mip-sym} to certify $K^\star_{\mathrm{Prec}}$, skipping immediately whenever $K_{\mathrm{UB}} = K_{\mathrm{LB}}$. Pass~2 fixes $K_{\mathrm{UB}} = K^\star_{\mathrm{Prec}}$ with $y_k = 1$ for all $k$ and minimizes $\sum_{k,i,(p,q)} c_i(p,q) x_{i,p,q,k}$ to certify $\xi^\star_{K^\star}$.
+
+To measure the price of precedence directly, the precedence-relaxed formulation (\NOPRECMIP{}) separates local contour selection from route assignment. Binary arc variables $u_{i,p,q} \in \{0,1\}$ select one unit flow from $0$ to $m_i$ in $A_i$ for each component $i$. Binary variables $x_{i,p,q,k} \in \{0,1\}$ assign selected fragments to routes $k \in \{1, \dots, K_{\mathrm{UB}}\}$ via $\sum_{k=1}^{K_{\mathrm{UB}}} x_{i,p,q,k} = u_{i,p,q}$, while route loads obey Equation~\eqref{eq:mip-cap}. Symmetry breaking enforces both $y_k \ge y_{k+1}$ and nonincreasing route loads $\sum_{i,p,q} c_i(p,q) x_{i,p,q,k} \ge \sum_{i,p,q} c_i(p,q) x_{i,p,q,k+1}$. That ordering is valid because routes are interchangeable once Equation~\eqref{eq:precedence} is dropped. \NOPRECMIP{} likewise runs in two lexicographic passes.
+
+\begin{proposition}[Exactness of the two-pass MIP formulations]\label{prop:mip-exact}
+For every weighted rooted forest $(\F, \bm{\delta})$ and budget $B$ satisfying Equation~\eqref{eq:height-cond}, Pass~1 and Pass~2 of \IDFSMIP{} yield an exact lexicographically optimal precedence-constrained schedule $\lexpair{K^{\star}_{\mathrm{Prec}}, \xi^{\star}_{K^{\star}}}$, and \NOPRECMIP{} yields an exact lexicographically optimal precedence-relaxed schedule $\lexpair{K^{\star}_{\mathrm{NoPrec}}, \xi^{\star}_{\mathrm{NoPrec}}}$.
+\end{proposition}
+
+\begin{proof}
+In \IDFSMIP{}, unit flow conservation across Equations~\eqref{eq:mip-src}, \eqref{eq:mip-flow}, and \eqref{eq:mip-sink} traces a unique path for each component $i$. That path steps through strictly increasing contour positions $0 = p_{i,0} < \dots < p_{i,s_i} = m_i$ on strictly increasing route layers $1 \le k_1 < \dots < k_{s_i} \le K_{\mathrm{UB}}$. This enforces exact token partitioning and Equation~\eqref{eq:precedence}, while Equation~\eqref{eq:mip-cap} enforces route budgets. Conversely, by Proposition~\ref{prop:canonical}, any optimal precedence-constrained schedule admits a canonical form with at most one module per component on each route. Assigning active arcs on those layers and idle arcs $z_{i,v,k}$ on remaining layers yields a feasible flow with the same route count and travel distance. Reachability pruning drops only states unable to reach $m_i$ within $K_{\mathrm{UB}}$ routes. Fixing $y_k = 1$ for $k \le K_{\mathrm{LB}}$ and requiring $y_k \ge y_{k+1}$ breaks idle-route symmetry without removing an optimum. In \NOPRECMIP{}, 1D flow conservation on $u_{i,p,q}$ splits each contour into feasible fragments, and linking assigns each chosen fragment to one route without order limits. Nonincreasing load ordering breaks bin-permutation symmetry.
+\end{proof}
+
+\subsection{Certified polynomial-time dual-feasible lower bounds}\label{sec:lower-bounds}
+
+For large forests where exact MIP branching becomes expensive, valid lower bounds are needed to certify heuristic quality. In standard bin packing with fixed item sizes, Fekete and Schepers \cite{FeketeSchepers2001} proved that any dual-feasible function (DFF) $f : [0, B] \to [0, 1]$ satisfying $\sum_{j} f(c_j) \le 1$ whenever $\sum_{j} c_j \le B$ gives a valid lower bound $\lceil \sum f(c_j) \rceil$. Because contour-IDFS selects fragment sizes endogenously, evaluating $f$ on a single fixed segmentation is invalid. Instead, dynamic programming must minimize the transformed weight over all feasible segmentations of every component.
+
+Consider the identity function $f_0(c) = c/B$ and the classical Fekete--Schepers family $U^{(k)}$ for integers $k \ge 1$ defined in Equation~\eqref{eq:dff-uk}:
+\begin{equation}\label{eq:dff-uk}
+    U^{(k)}(c) =
+    \begin{cases}
+        c / B, & \text{if } (k+1)c \equiv 0 \pmod{B}, \\
+        \dfrac{\lfloor (k+1)c / B \rfloor}{k}, & \text{otherwise.}
+    \end{cases}
+\end{equation}
+For any component $T_i$ and DFF $f \in \{f_0, U^{(1)}, U^{(2)}, U^{(3)}, U^{(4)}\}$ from Equation~\eqref{eq:dff-uk}, define the component shortest-path value
+\begin{equation}\label{eq:dff-dp}
+    g_i^{(f)}(0) = 0, \qquad
+    g_i^{(f)}(q) = \min_{\substack{0 \le p < q \\ (p,q) \in A_i}} \Big\{ g_i^{(f)}(p) + f\big(c_i(p,q)\big) \Big\}, \qquad 1 \le q \le m_i.
+\end{equation}
+Similarly, let $\kappa_i^\star$ denote the minimum hop count from $0$ to $m_i$ in $A_i$ (obtained by setting arc weight to $1$ in Equation~\eqref{eq:dff-dp}), which equals the exact minimum number of routes needed to traverse $T_i$ alone under precedence.
+
+\begin{theorem}[Certified DFF-contour shortest-path lower bounds]\label{thm:dff-lb}
+For every weighted forest $(\F, \bm{\delta})$ and feasible budget $B$, define the three lower-bound components in Equation~\eqref{eq:lb-defs}:
+\begin{equation}\label{eq:lb-defs}
+    K_{\mathrm{vol}} = \left\lceil \frac{\sum_{i=1}^n g_i(m_i)}{B} \right\rceil, \qquad
+    K_{\mathrm{DFF}} = \max_{f \in \{f_0, U^{(1)}, \dots, U^{(4)}\}} \left\lceil \sum_{i=1}^n g_i^{(f)}(m_i) \right\rceil, \qquad
+    K_{\mathrm{comp}} = \max_{1 \le i \le n} \kappa_i^\star,
+\end{equation}
+where $g_i(m_i) = B g_i^{(f_0)}(m_i)$ is the minimum componentwise traversal cost. Then $K_{\mathrm{DFF}}$ in Equation~\eqref{eq:lb-defs} is computable in $O(\sum_{i=1}^n m_i^2)$ time and satisfies the bound hierarchy in Equation~\eqref{eq:lb-ineq}:
+\begin{equation}\label{eq:lb-ineq}
+    K_{\mathrm{vol}} \le K_{\mathrm{DFF}} \le K^\star_{\mathrm{NoPrec}} \le K^\star_{\mathrm{Prec}}, \qquad \text{and} \qquad
+    K_{\mathrm{LB}} = \max\big(K_{\mathrm{DFF}}, K_{\mathrm{comp}}\big) \le K^\star_{\mathrm{Prec}}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Take any feasible schedule $\Sched = (R_1, \dots, R_K)$ under the precedence-relaxed (or precedence-constrained) model, and let $\Mset_i(\Sched)$ denote the modules assigned to component $i$. Because every route $R_r$ satisfies $\sum_{M \in R_r} \cost(M) \le B$ and every $f \in \{f_0, U^{(1)}, \dots, U^{(4)}\}$ is dual-feasible \cite{FeketeSchepers2001}, summing over all routes gives Equation~\eqref{eq:dff-proof}:
+\begin{equation}\label{eq:dff-proof}
+    K = \sum_{r=1}^K 1 \ge \sum_{r=1}^K \sum_{M \in R_r} f\big(\cost(M)\big) = \sum_{i=1}^n \sum_{M \in \Mset_i(\Sched)} f\big(\cost(M)\big) \ge \sum_{i=1}^n g_i^{(f)}(m_i),
+\end{equation}
+where the final inequality in Equation~\eqref{eq:dff-proof} holds because $\Mset_i(\Sched)$ defines a valid path from $0$ to $m_i$ in $A_i$ and $g_i^{(f)}(m_i)$ is the minimum path weight. Integrality of $K$ yields $K_{\mathrm{DFF}} \le K^\star_{\mathrm{NoPrec}}$ in Equation~\eqref{eq:lb-ineq}, while choosing $f = f_0$ gives $K_{\mathrm{vol}} \le K_{\mathrm{DFF}}$. Under precedence, Proposition~\ref{prop:canonical} ensures an optimal canonical schedule assigns at most one module of component $i$ per route. Restricting that schedule to routes touching $T_i$ gives a feasible single-tree schedule using at most $K^\star_{\mathrm{Prec}}$ routes. Hence $\kappa_i^\star \le K^\star_{\mathrm{Prec}}$ for every $i$, giving $K_{\mathrm{comp}} \le K^\star_{\mathrm{Prec}}$. Evaluating Equation~\eqref{eq:dff-dp} for five fixed functions plus unit hop weight requires $O(\sum_{i=1}^n m_i^2)$ operations.
+\end{proof}
+
+Note that $K_{\mathrm{comp}}$ is strictly valid only under precedence: Section~\ref{sec:complexity} exhibits a single star tree where $K^\star_{\mathrm{NoPrec}} < \kappa_1^\star = K^\star_{\mathrm{Prec}}$. Conversely, $K_{\mathrm{DFF}}$ holds for both models and strictly improves $K_{\mathrm{vol}}$ whenever tight budgets force unavoidable modules exceeding $B/2$, $B/3$, or $B/4$.
+
+\subsection{Polynomial bicriteria approximation algorithm}\label{sec:bicriteria}
+
+Minimum contour-model traversal distance separates cleanly across components. Since every schedule induces a feasible path in $A_i$, total travel satisfies $\xi(\Sched) \ge W_{\min} = \sum_{i=1}^n g_i(m_i)$. Placing each module of the minimum-cost chains $\Mset_i^{\min}$ onto a separate route attains $\xi^\star = W_{\min}$. Algorithm~\ref{alg:bicriteria} (\BIDFS{}) computes $\Mset_i^{\min}$ via Equation~\eqref{eq:dff-dp} with $f_0$ (breaking ties toward fewer modules) and packs ready heads using largest-ready-first selection.
+
+\begin{algorithm}[ht!]
+\caption{Generalized Bicriteria IDFS (\BIDFS{})}\label{alg:bicriteria}
+\begin{algorithmic}[1]
+\Require Forest $\F = \{T_1,\dots,T_n\}$, portals $\bm{\delta} \ge \bm{0}$, contours $D_1,\dots,D_n$, budget $B$
+\Ensure Schedule $\Sched_B$ attaining $\xi^\star$ with at most $2K^\star_{\mathrm{Prec}} - 1$ routes
+\For{$i = 1, \dots, n$}
+    \State compute minimum-cost module chain $\Mset_i^{\min}$ via Equation~\eqref{eq:dff-dp} using $c_i(p,q)$ from Equation~\eqref{eq:module-cost}
+\EndFor
+\State initialize route $R \gets \varnothing$, set head pointer of each chain $\Mset_i^{\min}$ to index $1$
+\While{any chain has an unscheduled module}
+    \State $\Aset \gets \{M \text{ ready} : \cost(M) \le \res(R)\}$
+    \If{$\Aset \neq \varnothing$}
+        \State append $M^\star \in \arg\max_{M \in \Aset} \cost(M)$ to $R$ and advance that component's pointer
+    \Else
+        \State close $R$, store $R$ in $\Sched_B$, and open a new empty route $R \gets \varnothing$
+    \EndIf
+\EndWhile
+\State store final nonempty $R$ in $\Sched_B$ and return $\Sched_B$
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}[Generalized $(2,1)$-bicriteria guarantee]\label{thm:bicriteria}
+For every forest $(\F, \bm{\delta})$ with $\bm{\delta} \ge \bm{0}$ and feasible budget $B$, Algorithm~\ref{alg:bicriteria} runs in $O(\sum_{i=1}^n m_i^2 + n \sum_{i=1}^n m_i)$ time and produces a precedence-feasible schedule $\Sched_B$ satisfying the bicriteria bounds in Equation~\eqref{eq:bicriteria-bound}:
+\begin{equation}\label{eq:bicriteria-bound}
+    \xi(\Sched_B) = \xi^\star = W_{\min} \qquad \text{and} \qquad
+    K(\Sched_B) \le 2 K_{\mathrm{vol}} - 1 \le 2 K^\star_{\mathrm{NoPrec}} - 1 \le 2 K^\star_{\mathrm{Prec}} - 1.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Every module of $\Mset_i^{\min}$ is scheduled once in nondecreasing route order without splitting, so $\xi(\Sched_B) = W_{\min} = \xi^\star$ and feasibility hold as stated in Equation~\eqref{eq:bicriteria-bound}. Let $L_1, \dots, L_k$ be the route loads of $\Sched_B$. Route $j < k$ closes only when no ready module fits inside the residual capacity $B - L_j$. Because the first module placed on route $j+1$ was already ready when route $j$ closed, that module's load exceeds $B - L_j$. This gives the adjacent-load inequality $L_j + L_{j+1} > B$ for every $1 \le j < k$. Pairing consecutive routes yields $W_{\min} = \sum_{j=1}^k L_j > \lfloor k/2 \rfloor B$. Any precedence-relaxed or precedence-constrained schedule uses total capacity at most $B K^\star_{\mathrm{NoPrec}} \ge W_{\min}$. Integrality then implies $K_{\mathrm{vol}} = \lceil W_{\min}/B \rceil \ge \lfloor k/2 \rfloor + 1$, giving $k \le 2 K_{\mathrm{vol}} - 1 \le 2 K^\star_{\mathrm{NoPrec}} - 1 \le 2 K^\star_{\mathrm{Prec}} - 1$.
+\end{proof}
+
+\subsection{Split--flip--merge local search and independent verification}\label{sec:sfm}
+
+Minimizing local traversal cost before packing does not guarantee minimum route count, because accepting a controlled split surcharge can free residual route capacity. Algorithm~\ref{alg:sfm} (\SFMIDFS{}) starts by building a diverse initial chain pool. The pool holds minimum-cost chains, root-return chains (cutting where $v_{i,x} = r_i$), balanced chains (recursively bisecting modules larger than $B/2$ at the feasible cut minimizing the larger child and then child imbalance), and optionally the best-order component-contiguous chains. Each candidate is packed using precedence-ready multi-rule packing (maximum-load, deepest-chain, and merge-first) with canonical same-tree merging (Theorem~\ref{thm:algebra}(c)). Retaining the lexicographically best schedule (always no worse than \BIDFS{}), \SFMIDFS{} runs up to $R_{\max}$ steepest-descent local search rounds. Each round tests up to $C_{\max}$ feasible interior split candidates, allowing the second child to take the reversed orientation. A split is accepted only when full repacking with merging strictly improves $\Omega(\Sched) = \lexpair{K(\Sched), \xi(\Sched)}_{\mathrm{lex}}$.
+
+\begin{algorithm}[ht!]
+\caption{Verified Split--Flip--Merge IDFS (\SFMIDFS{})}\label{alg:sfm}
+\begin{algorithmic}[1]
+\Require Forest $\F$, portals $\bm{\delta}$, contours $D_1,\dots,D_n$, budget $B$, limits $R_{\max}, C_{\max}$
+\Ensure Independently certified precedence-feasible schedule $\Sched$
+\State initialize $\Sched \gets \BIDFS(\F, \bm{\delta}, B)$ as certified fallback
+\State build initial chain pool (minimum-cost, root-return, balanced, and best-order CC chains)
+\For{each candidate chain family $\mathcal{C}$ in the pool}
+    \State pack $\mathcal{C}$ under precedence-ready multi-rule selection with canonical same-tree merging
+    \State update $(\mathcal{C}^\star, \Sched)$ if $\lexpair{K, \xi}_{\mathrm{lex}}$ strictly improves
+\EndFor
+\For{$r = 1, \dots, R_{\max}$}
+    \State enumerate at most $C_{\max}$ feasible interior split cuts $(i, j, x)$ in $\mathcal{C}^\star$
+    \State evaluate each split (with suffix orientation flipped) via complete ready repacking and merge
+    \If{no split candidate strictly improves $\Omega(\Sched) = \lexpair{K(\Sched), \xi(\Sched)}_{\mathrm{lex}}$}
+        \State terminate search loop
+    \Else
+        \State accept the lexicographically best candidate and update $(\mathcal{C}^\star, \Sched)$
+    \EndIf
+\EndFor
+\State pass $\Sched$ through the independent verifier (Invariants I1--I5) and return $\Sched$
+\end{algorithmic}
+\end{algorithm}
+
+Every returned schedule is checked by a separate verification module enforcing five invariants. These cover (I1) exact token partitioning of $[0, m_i]$ for every component, (I2) nondecreasing route indices along each chain, (I3) cost recomputation from Equation~\eqref{eq:module-cost} and reversal validity, (I4) hard budget compliance $\sum_{M \in R_k} \cost(M) \le B$, and (I5) physical forest invariance.
+
+\begin{proposition}[Global correctness and finite termination]\label{prop:sfm-correct}
+Starting from any valid segmentation, Algorithm~\ref{alg:sfm} terminates after finitely many iterations and returns a contour-complete, precedence-feasible schedule satisfying Invariants~I1--I5 that is lexicographically no worse than \BIDFS{}.
+\end{proposition}
+
+\begin{proof}
+Each split replaces one token interval by two adjacent intervals partitioning the same token set (Theorem~\ref{thm:algebra}(c)), and reversal preserves cost (Theorem~\ref{thm:algebra}(b)). Same-tree merging contracts adjacent same-component intervals on one route without raising load (Proposition~\ref{prop:canonical}). Ready-set selection schedules a module only after all predecessors in the matching chain are assigned, keeping Invariants~I1--I5 valid at every accepted step. Because contour indices are finite integers, the state space of vertex-cut segmentations and route assignments is finite. Strict decreases in $\Omega(\Sched)$ cannot cycle, and the explicit round cap $R_{\max}$ bounds runtime polynomially for fixed limits. Retaining $\Sched_B$ in Line~1 guarantees $\Omega(\Sched) \le_{\mathrm{lex}} \Omega(\Sched_B)$.
+\end{proof}
+
+A comparative overview of search spaces, computational complexity, and formal guarantees across all proposed methods appears in Table~\ref{tab:algorithms-overview}.
+
+\begin{table}[ht!]
+\caption{Summary of exact, lower-bound, approximation, and local-search algorithms for generalized contour-IDFS.}
+\label{tab:algorithms-overview}
+\centering
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}P{0.20\linewidth}P{0.25\linewidth}P{0.22\linewidth}Y@{}}
+\toprule
+Method & Formulation / Search space & Complexity & Formal guarantee \\
+\midrule
+Product-state DAG & Complete canonical state space $\Qset$ & $O(n N_Q^2)$ (poly for fixed $n$) & Exact $\lexpair{K^\star_{\mathrm{Prec}}, \xi^\star_{K^\star}}$ \\
+\IDFSMIP{} (HiGHS) & Two-pass route-layered flow MIP & Exact branch-and-bound & Certified $\lexpair{K^\star_{\mathrm{Prec}}, \xi^\star_{K^\star}}$ or dual bound \\
+\NOPRECMIP{} (HiGHS) & Two-pass fragment-flow bin MIP & Exact branch-and-bound & Certified $\lexpair{K^\star_{\mathrm{NoPrec}}, \xi^\star_{\mathrm{NoPrec}}}$ for PoP \\
+DFF Lower Bounds & Shortest paths under $f_0, U^{(1)}\!\dots U^{(4)}$ & $O(\sum_{i=1}^n m_i^2)$ & Certified $K_{\mathrm{DFF}} \le K^\star_{\mathrm{NoPrec}}$ and $K_{\mathrm{LB}} \le K^\star_{\mathrm{Prec}}$ \\
+\BIDFS{} (Alg.~\ref{alg:bicriteria}) & Componentwise minimum-cost chains & $O(\sum m_i^2 + n\sum m_i)$ & Exact $\xi^\star$ and $K \le 2K^\star_{\mathrm{NoPrec}} - 1$ \\
+\SFMIDFS{} (Alg.~\ref{alg:sfm}) & Multi-family chains + bounded SFM search & Polynomial for fixed $R_{\max}, C_{\max}$ & Verified I1--I5; $\Omega(\Sched) \le_{\mathrm{lex}} \Omega(\BIDFS{})$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Complexity, adversarial separations, and the price of precedence}\label{sec:complexity}
+
+This section establishes the exact computational limits of contour-IDFS, derives parametric separations explaining why fixed-order and complete-block baselines fail, and proves tight bounds on the price of precedence.
+
+\begin{theorem}[Computational complexity and inapproximability boundary]\label{thm:complexity}
+For the generalized contour-IDFS decision problem (determining whether a precedence-feasible contour schedule exists with at most $K$ routes):
+(a) Membership in NP holds via polynomial-time verification of Invariants~I1--I5.
+(b) The problem is weakly NP-complete even for $K = 2$, $\bm{\delta} = \bm{0}$, and single-edge components; consequently, unless $\mathrm{P} = \mathrm{NP}$, no polynomial-time algorithm achieves an absolute route approximation ratio strictly below $3/2$.
+(c) The problem is strongly NP-complete even when $\bm{\delta} = \bm{0}$ and every component is an unweighted path rooted at one endpoint; consequently, unless $\mathrm{P} = \mathrm{NP}$, minimum-route contour-IDFS admits no fully polynomial-time approximation scheme (FPTAS).
+(d) Prescribed route elimination (emptying one designated source route into earlier host routes via certified split--flip--merge moves) is strongly NP-complete even when every movable component is a single edge and all host residual capacities are equal.
+\end{theorem}
+
+\begin{proof}
+Part~(a) follows immediately because checking token partitions, nondecreasing route indices, Equation~\eqref{eq:module-cost}, and route budgets takes linear time in the certificate size. For part~(b), reduce from \textsc{Partition} \cite{GareyJohnson1979}. Given positive integers $a_1, \dots, a_s$ summing to $2Q$, build $s$ single-edge trees of weights $a_j$, and set $\bm{\delta} = \bm{0}$, $B = 2Q$, and $K = 2$. Total mandatory work equals $W_0 = 4Q = 2B$. By Equation~\eqref{eq:fragmentation-global}, any positive-depth split forces $\Phi_{\bm{0}}(\Sched) > 0$ and $\xi(\Sched) > 4Q = 2B$, making two routes infeasible. Every component therefore stays an unsplit module of cost $2a_j$, so a two-route schedule exists if and only if a subset sums to $Q$. Because yes-instances have $K^\star_{\mathrm{Prec}} = 2$ and no-instances have $K^\star_{\mathrm{Prec}} \ge 3$, any polynomial algorithm with absolute ratio $\rho < 3/2$ would separate yes- and no-instances of \textsc{Partition}. For part~(c), reduce from strongly NP-complete \textsc{3-Partition} \cite{GareyJohnson1979} with integers $Q/4 < a_j < Q/2$ ($1 \le j \le 3m$, $\sum_j a_j = mQ$). Represent each $a_j$ by an endpoint-rooted unit-weight path of $a_j$ edges and set $B = 2Q$ and $K = m$. Mandatory work equals $W_0 = 2mQ = mB$, again forcing $\Phi_{\bm{0}}(\Sched) = 0$. No nonroot split can occur and root splits do not divide an endpoint-rooted path, so $m$ routes exist if and only if the integers admit a 3-partition. Setting $\varepsilon = 1/(2m)$ in a hypothetical FPTAS would separate $K^\star = m$ from $K^\star \ge m+1$ in polynomial time. For part~(d), map the same \textsc{3-Partition} instance to $m$ host routes of residual capacity $2Q$ and one full source route of budget $B = 2mQ$ carrying single-edge modules of costs $2a_1, \dots, 2a_{3m}$. Zero slack again bars positive-depth splits, establishing equivalence.
+\end{proof}
+
+The capacity-equality mechanism in Theorem~\ref{thm:complexity} shows that endogenous splitting does not weaken classical hardness when total route capacity leaves zero slack for split surcharges. Conversely, when residual capacities are fragmented across routes, restricting attention to fixed component orders or complete blocks induces severe suboptimality.
+
+\begin{theorem}[Order-robust factor-two and portal-shifted split-barrier separations]\label{thm:adversarial}
+(a) For every integer $N \ge 2$, let $\F_N$ consist of $M = 2(N-1)$ identical two-leaf stars with $\delta_i = 0$, first leaf weight $N-1$ (cost $A = 2(N-1)$), second leaf weight $1$ (cost $b = 2$), and budget $B = 4(N-1)$. Every component-contiguous PDFS permutation, \CIDFS{}, and \BIDFS{} (under the minimum-module tie rule) use $2(N-1)$ routes, whereas contour-fragment IDFS achieves the optimal $K^\star_{\mathrm{Prec}} = N$ routes, yielding ratio $K_{\mathrm{old}} / K^\star_{\mathrm{Prec}} = 2 - 2/N \to 2$. Thus the factor of $2$ in Theorem~\ref{thm:bicriteria} is asymptotically tight.
+(b) For any integer $m \ge 1$ and uniform portal cost $\delta \ge 0$, take $m$ copies of the split-barrier gadget in Figure~\ref{fig:intro-split} with budget $B = 40 + 4\delta$ (host costs $24 + 2\delta$ and $22 + 2\delta$; source trunk $w(r,c)=2$ and leaves $6, 7$ giving unsplit cost $30 + 2\delta$). Complete-block schedules use $3m$ routes with distance $(76 + 6\delta)m$, whereas splitting each source at vertex $c$ and reversing the suffix uses $2m$ routes with distance $(80 + 8\delta)m$. Under $J_\lambda = \xi + \lambda K$, splitting achieves strictly lower operational cost if and only if
+\begin{equation}\label{eq:portal-lambda}
+    \lambda > \lambda^\star(\delta) = 4 + 2\delta.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For part~(a), under any component order, $A + b = 2N \le B$ whereas $A + b + A = 4N - 2 > B$. Every component-contiguous route therefore packs one star $(A_i, b_i)$, leaving residual capacity $2(N-2) < A$. Precedence blocks moving any later $b_j$ ahead of $A_j$, stalling \CIDFS{}. Likewise, minimum-cost local chains keep each star unsplit (cost $2N \le B$), forcing \BIDFS{} to use $2(N-1)$ routes. Splitting every star at the cost-neutral root return pairs all $2(N-1)$ large units onto $N-1$ full routes and packs all $2(N-1)$ small units onto one final route ($K = N$). That matches $K_{\mathrm{vol}} = M(A+b)/B = N$. For part~(b), the residual host capacities are $(40+4\delta) - (24+2\delta) = 16 + 2\delta$ and $(40+4\delta) - (22+2\delta) = 18 + 2\delta$. Both are strictly smaller than the unsplit source cost $30 + 2\delta$, preventing complete-block elimination. Splitting at vertex $c$ creates child modules of exact costs $16 + 2\delta$ and $18 + 2\delta$ (Theorem~\ref{thm:algebra}(c)). Those children fill both hosts exactly, removing $m$ routes and adding surcharge $2(\delta + 2)m = (4 + 2\delta)m$. Comparing $J_\lambda^{\mathrm{ref}} = (76+6\delta)m + 3m\lambda$ against $J_\lambda^{\mathrm{IDFS}} = (80+8\delta)m + 2m\lambda$ gives Equation~\eqref{eq:portal-lambda}.
+\end{proof}
+
+Finally, directly addressing the operational cost of enforcing local contour precedence offline, Theorem~\ref{thm:pop} establishes tight analytical bounds on the price of precedence $\mathrm{PoP}(\F, \bm{\delta}, B) = K^\star_{\mathrm{Prec}} / K^\star_{\mathrm{NoPrec}}$.
+
+\begin{theorem}[Tight bounds on the price of precedence]\label{thm:pop}
+(a) For every weighted rooted forest $(\F, \bm{\delta})$ with $\bm{\delta} \ge \bm{0}$ and budget $B$ obeying Equation~\eqref{eq:height-cond},
+\begin{equation}\label{eq:pop-upper}
+    1 \le \frac{K^\star_{\mathrm{Prec}}}{K^\star_{\mathrm{NoPrec}}} \le 2 - \frac{1}{K^\star_{\mathrm{NoPrec}}} < 2.
+\end{equation}
+(b) For every integer $r \ge 2$ and $t \ge 4$, let $T_{r,t}$ be a single rooted star ($\delta = 0$) whose fixed contour visits $r$ heavy leaves of weight $t+1$ (unit cost $2t+2$) followed by $r$ light leaves of weight $t-1$ (unit cost $2t-2$) under budget $B = 4t$. Then $K^\star_{\mathrm{NoPrec}} = r$ and $K^\star_{\mathrm{Prec}} = r + \lceil (r-1)/2 \rceil$. In particular, for every even integer $r = 2k$,
+\begin{equation}\label{eq:pop-lower}
+    \frac{K^\star_{\mathrm{Prec}}}{K^\star_{\mathrm{NoPrec}}} = \frac{3}{2} \qquad \text{exactly.}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+For part~(a), every precedence-feasible schedule is precedence-relaxed feasible, so $K^\star_{\mathrm{Prec}} \ge K^\star_{\mathrm{NoPrec}}$. By Theorem~\ref{thm:bicriteria}, the precedence-feasible schedule produced by \BIDFS{} satisfies $K^\star_{\mathrm{Prec}} \le K(\BIDFS{}) \le 2 K^\star_{\mathrm{NoPrec}} - 1$, yielding Equation~\eqref{eq:pop-upper}. For part~(b), note first that splitting any single edge of weight $w$ at the leaf vertex creates two contour steps each costing $2w$ (twice the unsplit cost). No internal nonroot split can therefore reduce any leaf's load below $2t+2$ or $2t-2$. Under the precedence-relaxed model, pairing each heavy leaf with one light leaf fills each route to $(2t+2)+(2t-2) = 4t = B$, giving $K^\star_{\mathrm{NoPrec}} = r = W_0 / B$. Under local contour precedence, no light leaf can be scheduled before the $r$-th heavy leaf. Since two heavy leaves cost $4t+4 > 4t = B$, Routes~$1, \dots, r-1$ each execute at most one heavy leaf alone. Route~$r$ executes the $r$-th heavy leaf together with at most one light leaf ($4t = B$). The remaining $r-1$ light leaves satisfy $2(2t-2) = 4t - 4 \le 4t$ while $3(2t-2) = 6t - 6 > 4t$ for all $t \ge 4$. At most two light leaves therefore fit per route, requiring exactly $\lceil (r-1)/2 \rceil$ additional routes. Thus $K^\star_{\mathrm{Prec}} = r + \lceil (r-1)/2 \rceil$. When $r = 2k$, $K^\star_{\mathrm{Prec}} = 2k + k = 3k$, proving Equation~\eqref{eq:pop-lower}.
+\end{proof}
+
+\section{Computational experiments}\label{sec:experiments}
+
+\subsection{Experimental design, solver settings, and statistical protocol}\label{sec:exp-setup}
+
+All algorithms, MIP formulations, lower-bound routines, instance generators, and independent verifiers were coded in Python using SciPy's HiGHS mixed-integer solver \cite{HuangfuHall2018}, NetworkX \cite{Hagberg2008}, NumPy, pandas \cite{McKinney2010}, and Matplotlib \cite{Hunter2007}. Runs executed on a multi-core workstation CPU using 6 parallel worker processes. Every schedule produced by every exact solver and heuristic passed the independent Invariants~I1--I5 verifier before recording, with zero feasibility violations across the study.
+
+To test scalability, statistical power, baseline fairness, and operational realism together, the study uses seven structured evaluation blocks summarized in Table~\ref{tab:exp-design}. Those blocks total 552 multi-tree forest evaluations alongside exhaustive finite algebraic verification and analytical families.
+
+\begin{table}[ht!]
+\caption{Seven-block computational evaluation protocol totaling 552 forest benchmark evaluations plus exhaustive algebraic and analytical verification.}
+\label{tab:exp-design}
+\centering
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}P{0.11\linewidth}P{0.25\linewidth}P{0.22\linewidth}Y@{}}
+\toprule
+Block & Benchmark scope & Portal / Budget regime & Primary scientific objective \\
+\midrule
+Block 1 & 78 rooted trees (2,958 intervals; 7,938 splits); 120 reductions & $\delta \in \{0, 3, 7\}$ & Exhaustive fidelity check of Theorem~\ref{thm:algebra} (vs.\ open-postman Dijkstra) and Theorem~\ref{thm:complexity} reductions \\
+Block 2 & Factor-2 ($N \le 60$), Split-Barrier ($m \le 20$), PoP Star ($r \le 12$) & $\delta \in \{0, 3, 6\}$ & Exact numerical reproduction of Theorems~\ref{thm:adversarial} and~\ref{thm:pop} \\
+Block 3 & 24 small ($n \in \{2,3\}$) + 60 medium ($n \in \{4,6,8\}$, 4 topologies) & $\delta = 0$ and $\delta > 0$; $\gamma = 2.25$ & Cross-validate \IDFSMIP{} vs.\ Product-DAG; evaluate HiGHS solve rates, DFF tightening, exact gaps, and empirical PoP \\
+Block 4 & 96 recursive forests ($n \in \{4,8,16,32\}$, 12 seeds $\times$ 2 portals) & $\delta = 0$ vs.\ $\delta \in [3,12]$; $\gamma = 2.25$ & Controlled Split-OFF vs.\ Split-ON ablation from identical CC chains plus mechanism isolation (RootOnly, NoMerge, Full) \\
+Block 5 & 48 fixed forests $\times$ 4 budget levels = 192 paired evals ($n \in \{8,16,32\}$) & $\gamma \in \{2.05, 2.25, 2.60, 3.20\}$ & Measure route-saving sensitivity to budget tightness on identical trees \\
+Block 6 & 120 forests across 5 families (24 seeds each; $n \in \{8,16,32\}$) & $\delta > 0$; $\gamma = 2.25$--$2.35$ & Test generalization across recursive, pipeline caterpillar, hub-spoke, heavy-tail, and 2D municipal feeder networks + $\lambda$-policy curve \\
+Block 7 & 60 large municipal feeder forests ($n \in \{4,8,16,32,64\}$; mean $\approx 1{,}535$ vertices at $n=64$) & Real spatial $\delta_i > 0$; $\gamma = 2.35$ & Measure runtime scaling and certified optimality gap $\mathrm{Gap}_{\mathrm{LB}}$ at realistic utility scale \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Throughout Blocks~3--7, the normalization baseline is Best-order CC-PDFS. That baseline picks the lexicographically best schedule across four deterministic component orders (input order, descending mandatory work, descending depot depth, and ascending mandatory work) plus 12 seeded random permutations. Every \SFMIDFS{} run uses fixed search caps ($R_{\max} = 2$ rounds and $C_{\max} = 120$ split candidates per round), ensuring uniform offline planning effort without per-instance tuning. In Block~3, both \IDFSMIP{} and \NOPRECMIP{} receive a 15~s wall-clock limit on small instances and a 12~s limit on medium instances. In Block~6, the realistic municipal feeder generator places a central depot at $(0,0)$ and arranges $n$ geographic neighborhood sectors across a 2D plane ($R_i \in [18, 60]$). Inside each sector, the generator builds a connected geometric 3-nearest-neighbor street graph with integer Euclidean edge lengths. The generator then extracts the radial shortest-path spanning tree rooted at the district valve $r_i$ nearest the depot (with children ordered angularly for clockwise sweep inspection) and assigns real arterial portal cost $\delta_i = \lceil \|r_i\|_2 / 4 \rceil > 0$.
+
+Each generated forest at a fixed seed forms one independent statistical unit. All method comparisons are strictly paired on identical trees, contours, portals, and budgets. Normalized instance-level ratios are $\rho_K = K(\Sched)/K(\Sched_{\mathrm{CC}})$ and $\rho_\xi = \xi(\Sched)/\xi(\Sched_{\mathrm{CC}})$. Exact route optimality gap is $\mathrm{Gap}_K = (K(\Sched) - K^\star_{\mathrm{Prec}})/K^\star_{\mathrm{Prec}}$, and certified lower-bound gap is $\mathrm{Gap}_{\mathrm{LB}} = (K(\Sched) - K_{\mathrm{LB}})/K_{\mathrm{LB}}$. Uncertainty is reported using 2,000-resample bootstrap 95\% confidence intervals, two-sided paired Wilcoxon signed-rank $p$-values, win/tie/loss counts, and paired Cohen's $d_z$ effect sizes.
+
+\subsection{Finite fidelity, exact HiGHS MIP performance, and empirical price of precedence}\label{sec:exp-exact}
+
+In Block~1, enumerating all 26 nonisomorphic unrooted trees on 2 through 6 vertices under both unit and deterministic $\{1,2,3\}$ edge weights across three portal levels $\delta \in \{0, 3, 7\}$ gives 78 rooted weighted-portal trees. Those trees yield 2,958 contour intervals, 2,958 independent brute-force open-postman Dijkstra checks, and 7,938 interior split and merge checks. All checks record zero discrepancies. Across 60 \textsc{Partition} and 60 \textsc{3-Partition} source instances, exact source feasibility matches reduced route-threshold feasibility on all 120 cases (zero mismatches). In Block~2, the adversarial factor-two suite reproduces $K_{\mathrm{old}} / K^\star = 118/60 = 1.9667 = 2 - 2/60$ at $N=60$, while \SFMIDFS{} attains $60$ routes throughout. The generalized split-barrier suite at $m = 20$ reproduces route cuts from $60$ to $40$ with exact per-gadget surcharges of $4.0$, $10.0$, and $16.0$ at $\delta = 0, 3, 6$, matching $\lambda^\star(\delta) = 4 + 2\delta$. Both HiGHS MIP models solve every alternating-weight star ($r = 2, \dots, 12$, $B = 16$) to proven optimality in under $0.04$~s, confirming $K^\star_{\mathrm{NoPrec}} = r$ and $K^\star_{\mathrm{Prec}} = r + \lceil (r-1)/2 \rceil$ with exact $3/2$ ratios at every even $r$.
+
+Results for the Block~3 exact benchmark across the 24 small cross-validation forests and 60 medium multi-topology forests appear in Table~\ref{tab:exact-mip} and Figure~\ref{fig:exact-mip}. On all 24 small instances ($12$ zero-portal and $12$ positive-portal), \IDFSMIP{} matches the exact Product-DAG lexicographic optimum $\lexpair{K^\star_{\mathrm{Prec}}, \xi^\star_{K^\star}}$ with 24/24 exact agreement (0\% discrepancy). On the 60 medium forests spanning $n \in \{4, 6, 8\}$ components and four topologies, \IDFSMIP{} certifies global optimality on 51/60 instances (85.0\%). That includes 100.0\% optimality at $n = 4$ in $0.298$~s mean solve time and 85.0\% at $n = 8$ in $3.672$~s. By contrast, \NOPRECMIP{} certifies optimality on 36/60 instances (60.0\%) within the same 12~s limit, because dropping Equation~\eqref{eq:precedence} replaces acyclic layer progression with heavier bin-permutation symmetry.
+
+\begin{table}[ht!]
+\caption{Exact HiGHS MIP performance, DFF lower-bound tightening, certified price of precedence, and heuristic route optimality gaps across Block~3 (24 small cross-validation forests and 60 medium multi-topology forests; 12~s MIP limit on medium sets).}
+\label{tab:exact-mip}
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+\toprule
+& & & \multicolumn{2}{c}{MIP opt.\ (\%)} & \multicolumn{2}{c}{Mean time (s)} & DFF $>$ & Cert.\ PoP & \multicolumn{4}{c}{Mean $\mathrm{Gap}_K$ (\%)} \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){10-13}
+Instance set & Count & Mean $|V|$ & Prec & NoPrec & Prec & NoPrec & Vol (\%) & mean (max) & CC & RePack & B-IDFS & SFM \\
+\midrule
+Small ($n \in \{2,3\}$) & 24 & 12.5 & 100.0 & 100.0 & 0.03 & 0.08 & 8.3 & 1.010 (1.250) & 2.78 & 2.78 & 1.04 & 1.04 \\
+Medium ($n = 4$) & 20 & 27.8 & 100.0 & 100.0 & 0.30 & 0.92 & 40.0 & 1.013 (1.250) & 1.83 & 1.83 & 2.33 & 0.00 \\
+Medium ($n = 6$) & 20 & 42.9 & 70.0 & 35.0 & 4.55 & 9.98 & 35.0 & 1.000 (1.000) & 5.56 & 5.56 & 7.94 & 2.19 \\
+Medium ($n = 8$) & 20 & 47.0 & 85.0 & 45.0 & 3.67 & 7.82 & 45.0 & 1.000 (1.000) & 7.63 & 4.04 & 4.48 & 1.96 \\
+\midrule
+All Medium & 60 & 39.2 & 85.0 & 60.0 & 2.84 & 6.24 & 40.0 & 1.007 (1.250) & 5.01 & 3.81 & 4.92 & 1.38 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig3.pdf}
+\caption{Exact HiGHS MIP evaluation and price of precedence. Panel~(a) reports mean route optimality gaps (with 95\% bootstrap confidence intervals) relative to HiGHS \IDFSMIP{} across 60 medium multi-topology forests. Panel~(b) contrasts the exact analytical star family (attaining $3/2$ at every even $r$) against the empirical price of precedence over the 36 medium forests where both \IDFSMIP{} and \NOPRECMIP{} certified global optimality.}
+\label{fig:exact-mip}
+\end{figure}
+
+Three findings stand out from Table~\ref{tab:exact-mip} and Figure~\ref{fig:exact-mip}. First, the DFF shortest-path bound of Theorem~\ref{thm:dff-lb} strictly improves on the classical volume bound $K_{\mathrm{vol}}$ on 24/60 medium forests (40.0\%). In many of those cases, the bound matches the heuristic upper bound immediately and removes Pass~1 branching altogether. Second, restricting empirical price-of-precedence measurement strictly to certified pairs where both MIP models reached proven optimality (24 small pairs and 36 medium pairs) avoids any timeout bias. Although worst-case stars incur a $50\%$ penalty (Theorem~\ref{thm:pop}), multi-tree medium forests show a mean empirical price of precedence of only $1.0069$ (maximum $1.2500$, exceeding unity on only $1/36$ medium forests and $1/24$ small forests). Cross-component interleaving across distinct trees supplies enough ready candidate fragments to absorb nearly all local precedence rigidity in practice. Third, \SFMIDFS{} matches the exact HiGHS \IDFSMIP{} route count on 54/60 medium forests (90.0\%, including 20/20 at $n = 4$). The mean route optimality gap of \SFMIDFS{} is $1.38\%$ (95\% CI $[0.35\%, 2.67\%]$), compared with $5.01\%$ for Best-order CC-PDFS, $3.81\%$ for CC-RePack-NoSplit, and $4.92\%$ for \BIDFS{}.
+
+\subsection{Controlled split-enabled versus split-disabled ablation}\label{sec:exp-ablation}
+
+A key question in earlier component-contiguous comparisons is separating the gain of cross-component repacking from the gain of endogenous fragment splitting. Block~4 tests this distinction across 96 paired recursive forests ($n \in \{4, 8, 16, 32\}$, 48 zero-portal and 48 positive-portal instances) by running nine schedulers on identical inputs. The design includes a strictly controlled pair initialized from the exact segment chains of Best-order CC-PDFS: CC-RePack-NoSplit (repacking and merging existing segments across trees with splits disabled) versus CC-SFM-SplitOn (same starting chains and repacking rules with splits enabled). The block also tests mechanism-isolation variants of \SFMIDFS{} (SFM-RootSplit, SFM-NoMerge, and SFM-Full).
+
+\begin{table}[ht!]
+\caption{Controlled Split-OFF vs.\ Split-ON ablation and mechanism isolation across 96 paired forests (Block~4; 48 zero-portal $\delta_i = 0$ and 48 positive-portal $\delta_i \in [3,12]$). Ratios below $1.000$ indicate improvement over Best-order CC-PDFS; $\mathrm{Gap}_{\mathrm{LB}}$ measures route gap to the certified DFF bound $K_{\mathrm{LB}}$.}
+\label{tab:ablation}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+& \multicolumn{4}{c}{Mean $\rho_K$ by component count} & \multicolumn{3}{c}{Mean $\rho_K$ by portal regime} & Overall & Certified \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-8}
+Method & $n=4$ & $n=8$ & $n=16$ & $n=32$ & $\delta=0$ & $\delta>0$ & Overall [95\% CI] & $\rho_\xi$ & $\mathrm{Gap}_{\mathrm{LB}}$ (\%) \\
+\midrule
+Independent PDFS & 1.093 & 1.112 & 1.137 & 1.169 & 1.163 & 1.092 & 1.128 [1.110, 1.144] & 0.997 & 28.17 \\
+Best-order CC-PDFS & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 [1.000, 1.000] & 1.000 & 13.58 \\
+Closed-block IDFS & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 & 1.000 [1.000, 1.000] & 1.000 & 13.58 \\
+CC-RePack (Splits OFF) & 0.994 & 0.998 & 0.996 & 0.990 & 0.994 & 0.996 & 0.995 [0.992, 0.997] & 0.996 & 12.96 \\
+CC-SFM (Splits ON) & 0.977 & 0.979 & 0.982 & 0.985 & 0.974 & 0.987 & 0.981 [0.975, 0.986] & 0.988 & 11.33 \\
+Bicriteria \BIDFS{} & 1.003 & 1.001 & 0.979 & 0.955 & 0.977 & 0.992 & 0.985 [0.975, 0.995] & 0.919 & 11.66 \\
+SFM-RootSplit & 0.971 & 0.968 & 0.935 & 0.911 & 0.923 & 0.969 & 0.946 [0.936, 0.957] & 0.926 & 7.29 \\
+SFM-NoMerge & 0.963 & 0.956 & 0.929 & 0.911 & 0.913 & 0.966 & 0.940 [0.929, 0.950] & 0.924 & 6.50 \\
+\SFMIDFS{} (Full) & 0.958 & 0.951 & 0.924 & 0.907 & 0.912 & 0.958 & 0.935 [0.926, 0.945] & 0.929 & 6.02 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig4.pdf}
+\caption{Controlled ablation isolating repacking, splitting, merging, and portal effects across 96 paired forests (Block~4). Panel~(a) compares route ratio scaling $\rho_K$ with 95\% bootstrap CI bands for Split-OFF (CC-RePack) versus Split-ON (CC-SFM) from identical CC starting chains, alongside \BIDFS{} and full \SFMIDFS{}. Panel~(b) separates mean route reduction by zero ($\delta_i = 0$) and positive ($\delta_i > 0$) portal regimes across all five incremental mechanism stages.}
+\label{fig:ablation}
+\end{figure}
+
+Empirical results in Table~\ref{tab:ablation} and Figure~\ref{fig:ablation} isolate each mechanism cleanly. First, starting from the exact Best-order CC-PDFS chains, pure cross-component repacking with splits off (CC-RePack) cuts route count by only $0.53\%$ ($\rho_K = 0.995$, $\mathrm{Gap}_{\mathrm{LB}} = 12.96\%$). Complete-block relocation stalls because component-contiguous segments are already near full capacity. Enabling splits on those exact same starting chains (CC-SFM) deepens route reduction nearly fourfold to $1.92\%$ ($\rho_K = 0.981$). Against CC-RePack, CC-SFM records 29 wins, 67 ties, and 0 losses (two-sided paired Wilcoxon $p = 1.14 \times 10^{-7}$, Cohen's $d_z = -0.640$). Second, initializing from componentwise minimum-cost and root-return fragment pools yields much larger gains. SFM-RootSplit reduces routes by $5.37\%$ ($\rho_K = 0.946$). Adding nonroot balanced and local-search splits (SFM-Full vs.\ SFM-RootSplit) gives a further statistically significant reduction: 24 wins, 72 ties, and 0 losses ($p = 1.50 \times 10^{-6}$, $d_z = -0.561$). Enabling canonical same-tree merging (SFM-Full vs.\ SFM-NoMerge) adds 12 more route wins with 0 losses ($p = 4.88 \times 10^{-4}$, $d_z = -0.376$). Third, full \SFMIDFS{} cuts route count by $6.49\%$ overall (73 wins, 23 ties, 0 losses vs.\ CC-PDFS, $p = 7.33 \times 10^{-14}$, $d_z = -0.998$). Savings reach $8.78\%$ under zero portals ($p = 1.99 \times 10^{-8}$) and $4.20\%$ under positive portals ($p = 6.00 \times 10^{-7}$). Meanwhile, certified $\mathrm{Gap}_{\mathrm{LB}}$ drops by more than half from $13.58\%$ down to $6.02\%$, and travel distance falls by $7.14\%$ ($\rho_\xi = 0.929$). As predicted by Theorem~\ref{thm:algebra}(c), positive portals reduce root-split gains ($7.67\%$ at $\delta=0$ vs.\ $3.07\%$ at $\delta>0$) because every root split now pays a positive $2\delta_i$ access penalty. Nonroot splitting and merging therefore play a larger role under $\delta_i > 0$. Accepted splits grow from $7.38$ at $n = 4$ to $52.92$ at $n = 32$, while same-tree merges rise from $2.58$ to $10.04$ and suffix reversals average $0.26$.
+
+\subsection{Budget tightness sensitivity, topology diversity, and municipal feeder networks}\label{sec:exp-budget-topo}
+
+To test whether fragment splitting gives larger savings under tight or loose distance limits, Block~5 runs four budget tightness factors $\gamma \in \{2.05, 2.25, 2.60, 3.20\}$ on the exact same 48 forests (192 paired runs). In parallel, Block~6 tests 120 positive-portal forests across five structural classes: recursive, deep pipeline caterpillar, shallow hub-and-spoke, skewed heavy-tail, and 2D spatial municipal feeder networks (24 instances each, mean size $\approx 352$ vertices).
+
+\begin{table}[ht!]
+\caption{Budget tightness sensitivity across 48 fixed forests (Block~5, 192 paired runs) and structural generalization across five positive-portal forest families (Block~6, 120 instances).}
+\label{tab:budget-topo}
+\centering
+\footnotesize
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+& & \multicolumn{4}{c}{Mean route ratio $\rho_K$ vs.\ CC-PDFS} & SFM & \multicolumn{2}{c}{Certified $\mathrm{Gap}_{\mathrm{LB}}$ (\%)} \\
+\cmidrule(lr){3-6}\cmidrule(l){8-9}
+Regime / Family & Evals & RePack & CC-SFM & \BIDFS{} & \SFMIDFS{} & $\rho_\xi$ & CC-PDFS & \SFMIDFS{} \\
+\midrule
+\multicolumn{9}{@{}l}{Block 5: Paired budget tightness sweep ($\gamma = B / \max_i(\delta_i + h(T_i))$) on 48 fixed forests} \\
+Tight ($\gamma = 2.05$) & 48 & 0.992 & 0.978 & 0.967 & 0.924 & 0.918 & 15.04 & 6.17 \\
+Moderate ($\gamma = 2.25$) & 48 & 0.993 & 0.983 & 0.971 & 0.919 & 0.917 & 15.66 & 6.23 \\
+Medium ($\gamma = 2.60$) & 48 & 0.994 & 0.980 & 0.980 & 0.922 & 0.928 & 14.23 & 5.23 \\
+Loose ($\gamma = 3.20$) & 48 & 0.996 & 0.991 & 1.000 & 0.943 & 0.939 & 11.70 & 5.25 \\
+\midrule
+\multicolumn{9}{@{}l}{Block 6: Five structural forest families with positive portals ($\delta_i > 0$; mean $\approx 352$ vertices)} \\
+Recursive ($\bar{\delta} = 7.59$) & 24 & 0.997 & 0.990 & 0.983 & 0.965 & 0.924 & 11.63 & 7.70 \\
+Pipeline caterpillar ($\bar{\delta} = 7.65$) & 24 & 0.996 & 0.988 & 0.968 & 0.950 & 0.916 & 11.86 & 6.22 \\
+Hub-and-spoke ($\bar{\delta} = 7.39$) & 24 & 0.997 & 0.994 & 0.998 & 0.991 & 0.959 & 6.64 & 5.63 \\
+Heavy-tail weights ($\bar{\delta} = 7.89$) & 24 & 0.993 & 0.983 & 1.001 & 0.954 & 0.950 & 14.80 & 9.47 \\
+Municipal feeder ($\bar{\delta} = 6.64$) & 24 & 0.999 & 0.993 & 0.982 & 0.955 & 0.904 & 14.06 & 8.82 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig5.pdf}
+\caption{Budget tightness sensitivity and topology generalization. Panel~(a) plots route ratios across four budget levels $\gamma \in \{2.05, 2.25, 2.60, 3.20\}$ on the exact same 48 forests (Block~5), showing strongest splitting gains under tight-to-moderate limits. Panel~(b) compares certified optimality gaps $\mathrm{Gap}_{\mathrm{LB}}$ across all five positive-portal forest families in Block~6, including realistic 2D spatial municipal feeder networks.}
+\label{fig:budget-topo}
+\end{figure}
+
+Outcomes in Table~\ref{tab:budget-topo} and Figure~\ref{fig:budget-topo} show consistent operational patterns across both dimensions. In Block~5, fragment splitting delivers the largest route savings under tight-to-moderate budgets ($\gamma \in \{2.05, 2.25, 2.60\}$). Across those settings, \SFMIDFS{} cuts route count by $7.56\%$ to $8.05\%$ overall ($10.36\%$ to $11.29\%$ at $\delta = 0$, $3.83\%$ to $5.29\%$ at $\delta > 0$). The paired Split-ON versus Split-OFF contrast (CC-SFM vs.\ CC-RePack) reaches $p = 8.94 \times 10^{-7}$ ($25$ wins, $0$ losses) at $\gamma = 2.05$. When budgets loosen to $\gamma = 3.20$, entire components more often pack intact without splitting. Under that loose limit, \BIDFS{} ties CC-PDFS ($\rho_K = 1.000$), CC-SFM versus CC-RePack narrows to $6$ wins ($p = 0.031$), and \SFMIDFS{} savings moderate to $5.71\%$ while keeping certified $\mathrm{Gap}_{\mathrm{LB}}$ at $5.25\%$. On one isolated loose positive-portal instance at $\gamma = 3.20$ ($n = 16$), ready-set repacking of the extracted CC chains used one extra route relative to sequential component-contiguous packing of a favorable random permutation ($18$ vs.\ $17$ routes, $\rho_K = 1.059$). That single exception shows that heuristic gains hold statistically rather than pointwise on every instance.
+
+In Block~6, \SFMIDFS{} achieves statistically significant route reductions over Best-order CC-PDFS on every topology family ($p \le 5.0 \times 10^{-4}$, $0$ losses across all 120 forests). Route count falls by $5.01\%$ on deep pipeline caterpillars ($17$ wins, $p = 2.47 \times 10^{-4}$) and by $4.60\%$ on heavy-tail forests ($19$ wins, $p = 1.04 \times 10^{-4}$, where \BIDFS{} averages $\rho_K = 1.001$ and trails CC-PDFS slightly). \SFMIDFS{} cuts routes by $4.51\%$ on realistic 2D municipal feeder networks ($19$ wins, $p = 1.23 \times 10^{-4}$), lowers distance by $9.61\%$, and trims $\mathrm{Gap}_{\mathrm{LB}}$ from $14.06\%$ to $8.82\%$. Block~6 also reveals a clear structural boundary on shallow positive-portal hub-and-spoke forests. There, \SFMIDFS{} reduces routes by only $0.94\%$ ($\rho_K = 0.991$, $\mathrm{Gap}_{\mathrm{LB}} = 5.63\%$), because splitting behind heavy hub trunks plus positive portals adds a large $2(\delta_i + w_{\mathrm{trunk}})$ surcharge relative to $B$, leaving little room beyond CC-PDFS ($\mathrm{Gap}_{\mathrm{LB}} = 6.64\%$).
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig6.pdf}
+\caption{Analytical tightness and empirical operational policy demonstration. Panel~(a) verifies the exact $2 - 2/N$ separation of Theorem~\ref{thm:adversarial}(a) across $N = 2, \dots, 60$. Panel~(b) plots net operational savings per gadget $(J_\lambda^{\mathrm{ref}} - J_\lambda^{\mathrm{SFM}})/m$ on the generalized split-barrier family, illustrating exact crossover shifts $\lambda^\star(\delta) = 4 + 2\delta$ for $\delta \in \{0, 3, 6\}$. Panel~(c) demonstrates the empirical $\lambda$-decision rule across the 24 spatial municipal feeder forests in Block~6.}
+\label{fig:adversarial-lambda}
+\end{figure}
+
+Analytical separations connect directly to an empirical operational decision rule in Figure~\ref{fig:adversarial-lambda}. On the 24 spatial municipal feeder networks (Panel~(c)), \SFMIDFS{} lowers operational cost $J_\lambda = \xi + \lambda K$ relative to Best-order CC-PDFS by $9.61\%$ at $\lambda = 0$ and $7.45\%$ at $\lambda = 100$. Comparing \SFMIDFS{} directly against \BIDFS{} reveals a sharp empirical crossover. At $\lambda = 0$ (pure distance minimization), \BIDFS{} achieves slightly lower mean travel distance ($6{,}337.25$ vs.\ $6{,}377.17$, a $-0.47\%$ edge because \BIDFS{} reaches $\xi^\star$ exactly). Once per-route launch overhead passes $\lambda \approx 26$, the route savings of \SFMIDFS{} outweigh the modest split surcharge. \SFMIDFS{} then beats \BIDFS{} by $+0.19\%$ at $\lambda = 40$, $+0.43\%$ at $\lambda = 60$, and $+0.79\%$ at $\lambda = 100$, outperforming \BIDFS{} on $62.5\%$ of municipal networks.
+
+\subsection{Large-scale scalability up to 64 sectors}\label{sec:exp-scale}
+
+Block~7 evaluates 60 large spatial municipal feeder forests scaling from $n = 4$ sectors ($\approx 95$ vertices, $183$ contour steps) up to $n = 64$ sectors ($\approx 1{,}535$ vertices, $2{,}941$ contour steps), summarized in Figure~\ref{fig:scalability}.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig7.pdf}
+\caption{Large-scale scalability on 60 spatial municipal feeder forests up to $n = 64$ sectors ($\approx 1{,}535$ vertices; Block~7). Panel~(a) reports log-scale offline planning runtimes (mean and 95\% bootstrap CI) for DFF lower-bound computation, \BIDFS{}, Best-order CC-PDFS, and \SFMIDFS{}. Panel~(b) tracks certified route gaps to $K_{\mathrm{LB}}$ as forest size increases.}
+\label{fig:scalability}
+\end{figure}
+
+Planning times remain practical for offline utility-fleet dispatch across the full tested scale. At $n = 64$ sectors ($\approx 1{,}535$ vertices), \BIDFS{} runs in $0.056$~s, Best-order CC-PDFS in $0.086$~s, the certified DFF lower-bound suite in $0.309$~s, and full \SFMIDFS{} in $15.761$~s. For \SFMIDFS{}, runtime rises smoothly from $0.096$~s at $n = 4$ and $0.329$~s at $n = 8$ to $2.003$~s at $n = 16$ and $4.365$~s at $n = 32$. At the same time, the relative route advantage of \SFMIDFS{} grows with sector count. Route cuts rise from $2.14\%$ at $n = 4$ ($\rho_K = 0.979$) and $3.63\%$ at $n = 8$, dipping to $2.81\%$ at $n = 16$, before reaching $5.61\%$ at $n = 32$ and $5.96\%$ at $n = 64$ ($\rho_K = 0.940$). At the largest scale, \SFMIDFS{} holds the certified gap to $K_{\mathrm{LB}}$ at $11.08\%$, compared with $13.30\%$ for \BIDFS{} and $18.14\%$ for Best-order CC-PDFS.
+
+\section{Discussion, managerial implications, and limitations}\label{sec:discussion}
+
+The theoretical proofs and 552-instance empirical study provide direct operational guidance for offline multi-sector inspection planning. First, the empirical $\lambda$-crossover on 2D municipal feeder networks gives a simple solver-selection rule tied to real cost parameters. When vehicle mobilization or route-launch overhead $\lambda$ is small compared with travel distance---such as short autonomous recharging cycles with $\lambda < 25$ distance units---\BIDFS{} is preferable. That algorithm certifies exact minimum contour travel $\xi^\star$ in under $60$~ms even at 1,500 vertices while guaranteeing at most $2K^\star_{\mathrm{Prec}} - 1$ routes. When per-route launch overhead is high---such as manned inspection crews, pressure-testing trucks, or battery-swapping shifts where cutting one route outweighs moderate stem detours ($\lambda > 30$)---spending several seconds of offline computation in \SFMIDFS{} consistently reduces both fleet size and total operational cost $J_\lambda$.
+
+Second, generalizing the model to nonnegative portal costs $\delta_i \ge 0$ shows when endogenous splitting pays off structurally. On deep pipeline corridors (caterpillar), skewed networks (heavy-tail), and spatial municipal feeders, varied interior cut depths let \SFMIDFS{} fill fragmented residual capacities even under positive portals. Those networks see route reductions of $4.5\%$ to $5.0\%$ and tighter $\mathrm{Gap}_{\mathrm{LB}}$ by $5.2$ to $5.6$ percentage points. In contrast, on shallow hub-and-spoke feeders behind long portals, the $2(\delta_i + w_{\mathrm{trunk}})$ split penalty caps splitting gains below $1\%$. Planners facing shallow high-portal clusters should therefore focus on depot siting or vehicle-capacity sizing rather than complex contour splitting.
+
+Third, comparing \IDFSMIP{} and \NOPRECMIP{} gives a two-sided picture of local contour precedence. On single-tree adversarial star topologies, enforcing precedence can inflate fleet size by exactly $50\%$ (Theorem~\ref{thm:pop}), confirming that precedence is a true combinatorial constraint rather than a minor tie-breaking rule. On realistic multi-tree forests, however, parallel ready frontiers across $n$ sectors absorb nearly all precedence slack, keeping the certified empirical price of precedence at $0.69\%$ on average. Precedence also speeds up exact integer programming: the acyclic route-layered structure of \IDFSMIP{} certifies optimality on $85.0\%$ of medium forests, versus $60.0\%$ for the symmetry-heavy precedence-relaxed formulation \NOPRECMIP{}.
+
+Several modeling assumptions define the scope of these results and point to clear extensions. The model assumes deterministic positive integer edge weights, offline knowledge of all local contours, and discrete splits restricted to contour vertices. Allowing continuous split locations along tree edges would require new finite candidate sets and changes to the discrete layered-flow MIP. On medium instances, \IDFSMIP{} hits the 12~s solver limit on 15.0\% of cases at $n \in \{6, 8\}$. Scaling exact optimization to $n \ge 16$ sectors will require branch-and-price column generation following Val\'erio de Carvalho \cite{Valerio1999} and Casazza and Ceselli \cite{CasazzaCeselli2014}, pricing feasible multi-tree route columns via constrained shortest paths. Finally, extending portal-aware contour interleaving to online or stochastic settings---where downstream branch lengths are learned only at intermediate valves---remains an open algorithmic problem requiring competitive-ratio analysis beyond the offline bounds proven here.
+
+\section{Conclusion}\label{sec:conclusion}
+
+This paper formulated and solved budgeted multi-tree depth-first traversal with endogenous contour-fragment interleaving and nonnegative depot-to-root portal distances. The formulation links piecemeal tree exploration with exact operations research models for precedence-constrained and fragmentable bin packing. A portal-aware contour-fragment algebra gave exact closed-form rules for two-boundary module costs, physical reversal invariance, interior split surcharges $2(\delta_i + d_i(r_i,z))$, same-tree merge recovery, and canonical route normalization. Built on that algebra, the study developed exact two-pass HiGHS MIP formulations with and without local contour precedence, polynomial-time dual-feasible function shortest-path lower bounds, a generalized $(2,1)$-bicriteria approximation algorithm, and the verified \SFMIDFS{} local search heuristic.
+
+Theoretical analysis established NP-completeness and a $3/2$ absolute approximation barrier across restricted forest classes, together with an asymptotically tight factor-two separation against component-contiguous schedules. The analysis also derived a portal-shifted split-barrier threshold $\lambda^\star(\delta) = 4 + 2\delta$ and tight bounds on the price of precedence ($< 2$ universally and exactly $3/2$ on alternating-weight stars). Computational tests across 552 multi-tree forest instances, 2,958 algebraic checks, and 120 reduction checks recorded zero verification errors. DFF shortest-path bounds tightened classical volume bounds on $40.0\%$ of medium forests, and multi-sector interleaving kept empirical precedence overhead at $0.69\%$. Controlled ablations confirmed statistically significant gains from fragment splitting beyond pure repacking ($p = 1.14 \times 10^{-7}$), and fleet-size reductions scaled cleanly to 64 municipal feeder sectors. Together, these proofs, exact models, and open-source benchmarks establish contour-fragment interleaving as a solid, practical method for distance-limited multi-tree inspection scheduling.
+
+\section*{CRediT authorship contribution statement}
+Bui Phi Hung: Conceptualization, Methodology, Formal analysis, Software, Validation, Visualization, Writing -- original draft. Nguyen Minh Tuan: Conceptualization, Supervision, Formal analysis, Methodology, Writing -- review \& editing.
+
+\section*{Declaration of competing interest}
+The authors declare that no competing financial interests or personal relationships exist that could appear to influence the work reported in this paper.
+
+\section*{Data and code availability}
+Supporting data and code for this study are publicly available at \url{https://github.com/Thien-y1502/idfs-contour-forest-artifact}.
+
+\section*{Acknowledgments}
+The authors thank the anonymous reviewers of an earlier version of this study for constructive critiques that motivated the portal-cost generalization, exact mixed-integer programming models, dual-feasible lower bounds, price-of-precedence analysis, controlled split-versus-repacking ablations, and public benchmark release.
+
+\begingroup
+\small
+\setlength{\bibsep}{0pt}
+\begin{thebibliography}{99}
+
+\bibitem{Tarjan1972}
+Tarjan, R. E. (1972). Depth-first search and linear graph algorithms. \textit{SIAM Journal on Computing, 1}(2), 146--160. \url{https://doi.org/10.1137/0201010}
+
+\bibitem{Korf1985}
+Korf, R. E. (1985). Depth-first iterative-deepening: An optimal admissible tree search. \textit{Artificial Intelligence, 27}(1), 97--109. \url{https://doi.org/10.1016/0004-3702(85)90084-0}
+
+\bibitem{Betke1995}
+Betke, M., Rivest, R. L., \& Singh, M. (1995). Piecemeal learning of an unknown environment. \textit{Machine Learning, 18}(2--3), 231--254. \url{https://doi.org/10.1007/BF00993411}
+
+\bibitem{Awerbuch1999}
+Awerbuch, B., Betke, M., Rivest, R. L., \& Singh, M. (1999). Piecemeal graph exploration by a mobile robot. \textit{Information and Computation, 152}(2), 155--172. \url{https://doi.org/10.1006/inco.1999.2795}
+
+\bibitem{Das2018}
+Das, S., Dereniowski, D., \& Uzna\'nski, P. (2018). Brief announcement: Energy constrained depth first search. In \textit{45th International Colloquium on Automata, Languages, and Programming (ICALP 2018)} (Leibniz International Proceedings in Informatics, Vol. 107, pp. 165:1--165:5). Schloss Dagstuhl--Leibniz-Zentrum f\"ur Informatik. \url{https://doi.org/10.4230/LIPIcs.ICALP.2018.165}
+
+\bibitem{DasDereniowskiKarousatou2018}
+Das, S., Dereniowski, D., \& Karousatou, C. (2018). Collaborative exploration of trees by energy-constrained mobile robots. \textit{Theory of Computing Systems, 62}(5), 1223--1240. \url{https://doi.org/10.1007/s00224-017-9816-3}
+
+\bibitem{Das2024}
+Das, S., Dereniowski, D., \& Uzna\'nski, P. (2024). Energy constrained depth first search. \textit{Algorithmica, 86}(12), 3759--3782. \url{https://doi.org/10.1007/s00453-024-01275-8}
+
+\bibitem{DuttaSharma2023}
+Dutta, A., \& Sharma, G. (2023). A constant-factor approximation algorithm for online coverage path planning with energy constraint. In \textit{Intelligent Human Computer Interaction} (Lecture Notes in Computer Science, Vol. 13741, pp. 257--270). Springer. \url{https://doi.org/10.1007/978-3-031-27199-1_27}
+
+\bibitem{TuanSonVan2025}
+Tuan, N. M., Son, N. H., \& Van, C. V. (2025). Piecemeal-DFS algorithm for energy-constrained depth-first search on the merging problem of two given trees. In \textit{Proceedings of the 2nd National Symposium on Natural Sciences and Applications in the Digital Age (NSA 2025)} (pp. 46--53).
+
+\bibitem{Beasley1983}
+Beasley, J. E. (1983). Route first--cluster second methods for vehicle routing. \textit{Omega, 11}(4), 403--408. \url{https://doi.org/10.1016/0305-0483(83)90033-6}
+
+\bibitem{Prins2014}
+Prins, C., Lacomme, P., \& Prodhon, C. (2014). Order-first split-second methods for vehicle routing problems: A review. \textit{Transportation Research Part C: Emerging Technologies, 40}, 179--200. \url{https://doi.org/10.1016/j.trc.2014.01.011}
+
+\bibitem{Vidal2016}
+Vidal, T. (2016). Technical note: Split algorithm in $O(n)$ for the capacitated vehicle routing problem. \textit{Computers \& Operations Research, 69}, 40--47. \url{https://doi.org/10.1016/j.cor.2015.11.012}
+
+\bibitem{EdmondsJohnson1973}
+Edmonds, J., \& Johnson, E. L. (1973). Matching, Euler tours and the Chinese postman. \textit{Mathematical Programming, 5}, 88--124. \url{https://doi.org/10.1007/BF01580113}
+
+\bibitem{Lacomme2004}
+Lacomme, P., Prins, C., \& Ramdane-Cherif, W. (2004). Competitive memetic algorithms for arc routing problems. \textit{Annals of Operations Research, 131}(1--4), 159--185. \url{https://doi.org/10.1023/B:ANOR.0000039517.35989.6d}
+
+\bibitem{Corberan2020}
+Corber\'an, \'A., Eglese, R., Hasle, G., Plana, I., \& Sanchis, J. M. (2020). Arc routing problems: A review of the past, present, and future. \textit{Networks, 77}(1), 88--115. \url{https://doi.org/10.1002/net.21965}
+
+\bibitem{DellAmico2012}
+Dell'Amico, M., D\'iaz D\'iaz, J. C., \& Iori, M. (2012). The bin packing problem with precedence constraints. \textit{Operations Research, 60}(6), 1491--1504. \url{https://doi.org/10.1287/opre.1120.1109}
+
+\bibitem{Pereira2016}
+Pereira, J. (2016). Procedures for the bin packing problem with precedence constraints. \textit{European Journal of Operational Research, 250}(3), 794--806. \url{https://doi.org/10.1016/j.ejor.2015.10.048}
+
+\bibitem{Johnson1973}
+Johnson, D. S. (1973). Near-optimal bin packing algorithms. \textit{Journal of Computer and System Sciences, 7}(4), 299--325. \url{https://doi.org/10.1016/S0022-0000(73)80044-6}
+
+\bibitem{LeeLee1985}
+Lee, C. C., \& Lee, D. T. (1985). A simple on-line bin-packing algorithm. \textit{Journal of the ACM, 32}(3), 562--572. \url{https://doi.org/10.1145/3828.3833}
+
+\bibitem{MartelloToth1990}
+Martello, S., \& Toth, P. (1990). \textit{Knapsack problems: Algorithms and computer implementations}. John Wiley \& Sons.
+
+\bibitem{Mandal1998}
+Mandal, C. A., Chakrabarti, P. P., \& Ghose, S. (1998). Complexity of fragmentable object bin packing and an application. \textit{Computers \& Mathematics with Applications, 35}(11), 91--97. \url{https://doi.org/10.1016/S0898-1221(98)00087-X}
+
+\bibitem{MenakermanRom2001}
+Menakerman, N., \& Rom, R. (2001). Bin packing with item fragmentation. In \textit{Algorithms and Data Structures (WADS 2001)} (Lecture Notes in Computer Science, Vol. 2125, pp. 313--324). Springer. \url{https://doi.org/10.1007/3-540-44634-6_29}
+
+\bibitem{Shachnai2006}
+Shachnai, H., Tamir, T., \& Yehezkely, O. (2006). Approximation schemes for packing with item fragmentation. In \textit{Approximation and Online Algorithms (WAOA 2005)} (Lecture Notes in Computer Science, Vol. 3879, pp. 334--347). Springer. \url{https://doi.org/10.1007/11671411_26}
+
+\bibitem{LeCun2015}
+LeCun, B., Mautor, T., Quessette, F., \& Weisser, M.-A. (2015). Bin packing with fragmentable items: Presentation and approximations. \textit{Theoretical Computer Science, 602}, 50--59. \url{https://doi.org/10.1016/j.tcs.2015.08.005}
+
+\bibitem{CasazzaCeselli2014}
+Casazza, M., \& Ceselli, A. (2014). Mathematical programming algorithms for bin packing problems with item fragmentation. \textit{Computers \& Operations Research, 46}, 1--11. \url{https://doi.org/10.1016/j.cor.2013.12.008}
+
+\bibitem{Valerio1999}
+Val\'erio de Carvalho, J. M. (1999). Exact solution of bin-packing problems using column generation and branch-and-bound. \textit{Annals of Operations Research, 86}, 629--659. \url{https://doi.org/10.1023/A:1018952112615}
+
+\bibitem{Delorme2016}
+Delorme, M., Iori, M., \& Martello, S. (2016). Bin packing and cutting stock problems: Mathematical models and exact algorithms. \textit{European Journal of Operational Research, 255}(1), 1--20. \url{https://doi.org/10.1016/j.ejor.2016.04.030}
+
+\bibitem{HuangfuHall2018}
+Huangfu, Q., \& Hall, J. A. J. (2018). Parallelizing the dual revised simplex method. \textit{Mathematical Programming Computation, 10}(1), 119--142. \url{https://doi.org/10.1007/s12532-017-0130-5}
+
+\bibitem{FeketeSchepers2001}
+Fekete, S. P., \& Schepers, J. (2001). New classes of fast lower bounds for bin packing problems. \textit{Mathematical Programming, 91}(1), 11--31. \url{https://doi.org/10.1007/s101070100243}
+
+\bibitem{Clautiaux2010}
+Clautiaux, F., Alves, C., \& Val\'erio de Carvalho, J. (2010). A survey of dual-feasible and superadditive functions. \textit{Annals of Operations Research, 179}(1), 317--342. \url{https://doi.org/10.1007/s10479-008-0453-8}
+
+\bibitem{NagarajanRavi2012}
+Nagarajan, V., \& Ravi, R. (2012). Approximation algorithms for distance constrained vehicle routing problems. \textit{Networks, 59}(2), 209--214. \url{https://doi.org/10.1002/net.20435}
+
+\bibitem{Dufay2023}
+Dufay, M., Mathieu, C., \& Zhou, H. (2023). An approximation algorithm for distance-constrained vehicle routing on trees. In \textit{40th International Symposium on Theoretical Aspects of Computer Science (STACS 2023)} (Leibniz International Proceedings in Informatics, Vol. 254, pp. 27:1--27:16). Schloss Dagstuhl--Leibniz-Zentrum f\"ur Informatik. \url{https://doi.org/10.4230/LIPIcs.STACS.2023.27}
+
+\bibitem{Becker2018}
+Becker, A. (2018). A tight $4/3$ approximation for capacitated vehicle routing in trees. In \textit{Approximation, Randomization, and Combinatorial Optimization (APPROX/RANDOM 2018)} (Leibniz International Proceedings in Informatics, Vol. 116, pp. 3:1--3:15). Schloss Dagstuhl--Leibniz-Zentrum f\"ur Informatik. \url{https://doi.org/10.4230/LIPIcs.APPROX-RANDOM.2018.3}
+
+\bibitem{MathieuZhou2022}
+Mathieu, C., \& Zhou, H. (2022). A PTAS for capacitated vehicle routing on trees. In \textit{49th International Colloquium on Automata, Languages, and Programming (ICALP 2022)} (Leibniz International Proceedings in Informatics, Vol. 229, pp. 95:1--95:20). Schloss Dagstuhl--Leibniz-Zentrum f\"ur Informatik. \url{https://doi.org/10.4230/LIPIcs.ICALP.2022.95}
+
+\bibitem{AverbakhBerman2002}
+Averbakh, I., \& Berman, O. (2002). Minmax $p$-traveling salesmen location problems on a tree. \textit{Annals of Operations Research, 110}(1--4), 55--68. \url{https://doi.org/10.1023/A:1020759332183}
+
+\bibitem{DrorTrudeau1989}
+Dror, M., \& Trudeau, P. (1989). Savings by split delivery routing. \textit{Transportation Science, 23}(2), 141--145. \url{https://doi.org/10.1287/trsc.23.2.141}
+
+\bibitem{Archetti2006}
+Archetti, C., Speranza, M. G., \& Hertz, A. (2006). A tabu search algorithm for the split delivery vehicle routing problem. \textit{Transportation Science, 40}(1), 64--73. \url{https://doi.org/10.1287/trsc.1040.0103}
+
+\bibitem{Archetti2008}
+Archetti, C., Speranza, M. G., \& Savelsbergh, M. W. P. (2008). An optimization-based heuristic for the split delivery vehicle routing problem. \textit{Transportation Science, 42}(1), 22--31. \url{https://doi.org/10.1287/trsc.1070.0204}
+
+\bibitem{Gamst2024}
+Gamst, M., Lusby, R. M., \& Ropke, S. (2024). Exact and heuristic methods for the split delivery vehicle routing problem. \textit{Transportation Science, 58}(4), 741--760. \url{https://doi.org/10.1287/trsc.2022.0353}
+
+\bibitem{SleatorTarjan1983}
+Sleator, D. D., \& Tarjan, R. E. (1983). A data structure for dynamic trees. \textit{Journal of Computer and System Sciences, 26}(3), 362--391. \url{https://doi.org/10.1016/0022-0000(83)90006-5}
+
+\bibitem{Frederickson1997}
+Frederickson, G. N. (1997). A data structure for dynamically maintaining rooted trees. \textit{Journal of Algorithms, 24}(1), 37--65. \url{https://doi.org/10.1006/jagm.1996.0835}
+
+\bibitem{Alstrup2005}
+Alstrup, S., Holm, J., de Lichtenberg, K., \& Thorup, M. (2005). Maintaining information in fully dynamic trees with top trees. \textit{ACM Transactions on Algorithms, 1}(2), 243--264. \url{https://doi.org/10.1145/1103963.1103966}
+
+\bibitem{GareyJohnson1979}
+Garey, M. R., \& Johnson, D. S. (1979). \textit{Computers and intractability: A guide to the theory of NP-completeness}. W. H. Freeman.
+
+\bibitem{Hagberg2008}
+Hagberg, A. A., Schult, D. A., \& Swart, P. J. (2008). Exploring network structure, dynamics, and function using NetworkX. In \textit{Proceedings of the 7th Python in Science Conference} (pp. 11--15). \url{https://doi.org/10.25080/TCWV9851}
+
+\bibitem{McKinney2010}
+McKinney, W. (2010). Data structures for statistical computing in Python. In \textit{Proceedings of the 9th Python in Science Conference} (pp. 56--61). \url{https://doi.org/10.25080/Majora-92bf1922-00a}
+
+\bibitem{Hunter2007}
+Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. \textit{Computing in Science \& Engineering, 9}(3), 90--95. \url{https://doi.org/10.1109/MCSE.2007.55}
+
+\end{thebibliography}
+\endgroup
+
+\end{document}
