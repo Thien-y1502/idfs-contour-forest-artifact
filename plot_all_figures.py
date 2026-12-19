@@ -293,11 +293,12 @@ def make_fig5_budget_and_topology() -> None:
 
 
 def make_fig6_adversarial_and_lambda() -> None:
-    qk.apply_style("elsevier_cassc", base_font=9.2, title_font=9.6, tick_font=8.6, legend_font=7.8)
+    qk.apply_style("elsevier_cassc", base_font=8.8, title_font=9.2, tick_font=8.2, legend_font=7.4)
+    plt.rcParams["savefig.bbox"] = "standard"
     f2 = pd.read_csv(RES / "adversarial_factor_two.csv")
     lam_df = pd.read_csv(RES / "lambda_decision_demo.csv")
 
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(7.05, 3.10))
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(6.45, 3.25))
 
     # Panel (a): Factor-two family (clear non-overlapping visual encoding)
     N = f2["N"].values
@@ -347,14 +348,18 @@ def make_fig6_adversarial_and_lambda() -> None:
     ax3.axhline(0.0, color=OI["slate"], linestyle=":", linewidth=1.0)
     ax3.set_xlabel(r"Per-route launch overhead $\lambda$")
     ax3.set_ylabel(r"Mean $J_\lambda$ saving (%)")
-    ax3.set_title("(c) Municipal Feeder Policy Rule", pad=7)
+    ax3.set_title("(c) Municipal Feeder Rule", pad=7)
     ax3.grid(True, linestyle=":", alpha=0.5)
     ax3.spines["top"].set_visible(False)
     ax3.spines["right"].set_visible(False)
     ax3.legend(loc="upper center", bbox_to_anchor=(0.5, -0.34), ncol=1, frameon=True, fontsize=7.5)
 
-    fig.tight_layout(w_pad=1.2)
-    export_fig(fig, "fig6_adversarial_and_lambda")
+    fig.subplots_adjust(bottom=0.39, top=0.90, left=0.09, right=0.965, wspace=0.44)
+    fig.savefig(OUT / "fig6_adversarial_and_lambda.pdf", bbox_inches=None)
+    fig.savefig(OUT / "fig6_adversarial_and_lambda.svg", bbox_inches=None)
+    fig.savefig(OUT / "fig6_adversarial_and_lambda.png", dpi=300, bbox_inches=None)
+    plt.close(fig)
+    print("Saved fig6_adversarial_and_lambda.{pdf,svg,png}")
 
 
 def make_fig7_scalability() -> None:

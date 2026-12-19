@@ -462,7 +462,10 @@ def _local_split_search(
     flip_count = 0
     for route in best.routes:
         for module in route.modules:
-            module_counts[module.tree_id] = module_counts.get(module.tree_id, 0) + 1
+            if module.tree_id in module_counts:
+                module_counts[module.tree_id] += 1
+            else:
+                module_counts[module.tree_id] = 1
             if module.orientation < 0:
                 flip_count += 1
     best.split_count = sum(max(0, count - 1) for count in module_counts.values())
@@ -560,7 +563,10 @@ def sfm_idfs(
         flip_count = 0
         for route in best.routes:
             for module in route.modules:
-                module_counts[module.tree_id] = module_counts.get(module.tree_id, 0) + 1
+                if module.tree_id in module_counts:
+                    module_counts[module.tree_id] += 1
+                else:
+                    module_counts[module.tree_id] = 1
                 if module.orientation < 0:
                     flip_count += 1
         best.split_count = sum(max(0, count - 1) for count in module_counts.values())
