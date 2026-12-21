@@ -23,7 +23,7 @@
     >=Latex,
     vnode/.style={circle, draw=oiSlate, fill=white, thick, minimum size=16pt, inner sep=0.5pt, font=\footnotesize\bfseries},
     rnode/.style={circle, draw=oiBlue, fill=bgBlue, thick, minimum size=17pt, inner sep=0.5pt, font=\footnotesize\bfseries},
-    stage/.style={rectangle, rounded corners=3pt, draw=oiSlate, thick, align=center, inner sep=4.5pt, font=\footnotesize},
+    stage/.style={rectangle, rounded corners=3pt, draw=oiSlate, thick, align=center, inner sep=5.5pt, font=\footnotesize},
     arrow/.style={->, thick, draw=oiSlate, rounded corners=2pt}
 ]
 
@@ -34,7 +34,7 @@
     {(a) Generalized Two-Boundary Fragment $F_i[p,q]$ and Portal-Aware Algebra};
 
 \draw[draw=oiGrey!55, rounded corners=4pt, thick, fill=bgSlate!30]
-    (0, 4.15) rectangle (16.4, 8.05);
+    (0, 4.08) rectangle (16.5, 8.12);
 
 % Connected fragment H_i[p,q] (green a-z-b once; orange a-s1, z-s2, b-s3 twice)
 % linked to root r_i and depot r_0 via dashed blue access path
@@ -72,12 +72,12 @@
     {\textcolor{oiGreen}{\textbf{---}} $a$--$b$ path (once) \;\; \textcolor{oiOrange}{\textbf{---}} off-path in $H_i[p,q]$ (twice)};
 
 % Algebraic identity box centered vertically at y=6.10
-\node[stage, fill=white, draw=oiBlue, text width=7.72cm, align=left, anchor=west, inner sep=6pt, font=\footnotesize] at (8.20, 6.10) {
-    \textbf{Exact Cost \& Algebra} ($\tilde{d}_i(v) = \delta_i + d_i(r_i,v)$):\\[5pt]
-    1.\ \textbf{Internal length:}\; $L_i(p,q) = 2w_i(H_i[p,q]) - d_i(a,b)$\\[4pt]
-    2.\ \textbf{Module cost:}\; $c_i(p,q) = \tilde{d}_i(a) + L_i(p,q) + \tilde{d}_i(b)$\\[4pt]
-    3.\ \textbf{Reversal symmetry:}\; $c_i^{\leftarrow}(p,q) = c_i(p,q)$\\[4pt]
-    4.\ \textbf{Split surcharge / Merge saving at $z = v_{i,x}$:}\\[2pt]
+\node[stage, fill=white, draw=oiBlue, text width=7.82cm, align=left, anchor=west, inner sep=7pt, font=\footnotesize] at (8.16, 6.10) {
+    \textbf{Exact Cost \& Algebra} ($\tilde{d}_i(v) = \delta_i + d_i(r_i,v)$):\\[6pt]
+    1.\ \textbf{Internal length:}\; $L_i(p,q) = 2w_i(H_i[p,q]) - d_i(a,b)$\\[5pt]
+    2.\ \textbf{Module cost:}\; $c_i(p,q) = \tilde{d}_i(a) + L_i(p,q) + \tilde{d}_i(b)$\\[5pt]
+    3.\ \textbf{Reversal symmetry:}\; $c_i^{\leftarrow}(p,q) = c_i(p,q)$\\[5pt]
+    4.\ \textbf{Split surcharge / Merge saving at $z = v_{i,x}$:}\\[5pt]
     \hspace*{0.6em}$c_i(p,x) + c_i(x,q) - c_i(p,q) = 2\big(\delta_i + d_i(r_i,z)\big)$
 };
 
@@ -88,7 +88,7 @@
     {(b) Integrated MIP, Certified DFF Bound, Bicriteria, and SFM-IDFS Pipeline};
 
 \draw[draw=oiGrey!55, rounded corners=4pt, thick, fill=white]
-    (0, -3.72) rectangle (16.4, 3.38);
+    (0, -3.85) rectangle (16.5, 3.45);
 
 % Input block on left
 \node[stage, fill=bgSlate, draw=oiSlate, text width=2.55cm, minimum height=2.35cm] (inp) at (1.55, 0.20) {
@@ -116,9 +116,9 @@
 };
 
 % --- Track 2 (Middle: y = +0.20) ---
-\node[stage, fill=bgGreen, draw=oiGreen, text width=3.95cm, minimum height=1.35cm] (dp) at (5.62, 0.20) {
-    \textbf{Local Min-Cost DP}\\[2pt]
-    Exact $g_i(m_i)$ per tree\\
+\node[stage, fill=bgGreen, draw=oiGreen, text width=4.00cm, minimum height=1.42cm] (dp) at (5.62, 0.20) {
+    \textbf{Local Min-Cost DP}\\[4pt]
+    Exact $g_i(m_i)$ per tree\\[4pt]
     $O(\sum_i m_i^2)$ polynomial time
 };
 \node[stage, fill=bgGreen, draw=oiGreen, text width=4.35cm, minimum height=1.35cm] (bidfs) at (10.35, 0.20) {
@@ -163,8 +163,8 @@
 
 % Orthogonal feedback loop strictly inside Panel (b) beneath Track 3
 \draw[arrow, draw=oiOrange]
-    (sfm.south) -- (10.35, -3.00) -| (init.south);
-\node[font=\footnotesize\bfseries, text=oiOrange, anchor=north] at (7.98, -3.04)
+    (sfm.south) -- (10.35, -3.08) -| (init.south);
+\node[font=\footnotesize\bfseries, text=oiOrange, anchor=north] at (7.98, -3.14)
     {accept iff $\langle K(\mathcal{S}),\xi(\mathcal{S})\rangle_{\mathrm{lex}}$ strictly improves ($r \le R_{\max}$)};
 
 % Orthogonal merge spine into Independent Verifier (x = 13.06)

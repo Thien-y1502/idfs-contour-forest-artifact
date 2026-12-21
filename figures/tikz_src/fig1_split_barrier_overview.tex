@@ -20,7 +20,7 @@
 \begin{tikzpicture}[
     font=\small,
     >=Latex,
-    box/.style={draw=oiSlate, rounded corners=2.5pt, thick, align=center, inner sep=4.5pt},
+    box/.style={draw=oiSlate, rounded corners=2.5pt, thick, align=center, inner sep=6pt},
     vnode/.style={circle, draw=oiSlate, fill=white, thick, minimum size=16pt, inner sep=0.5pt, font=\footnotesize\bfseries},
     rnode/.style={circle, draw=oiBlue, fill=bgBlue, thick, minimum size=17pt, inner sep=0.5pt, font=\footnotesize\bfseries},
     depot/.style={rectangle, rounded corners=2.5pt, draw=oiSlate, fill=bgSlate, very thick, minimum width=2.8cm, minimum height=0.68cm, font=\small\bfseries}
@@ -29,11 +29,11 @@
 % =========================================================================
 % PANEL (a): Motivating Split-Barrier Forest (Top)
 % =========================================================================
-\node[anchor=west, font=\normalsize\bfseries, text=oiSlate] at (0, 7.45)
+\node[anchor=west, font=\normalsize\bfseries, text=oiSlate] at (0, 7.62)
     {(a) Motivating Split-Barrier Forest ($B = 40 + 4\delta$, shown for $\delta = 0$)};
 
 \draw[draw=oiGrey!55, rounded corners=4pt, thick, fill=bgSlate!30]
-    (0, 3.00) rectangle (16.4, 7.10);
+    (0, 2.74) rectangle (16.5, 7.28);
 
 % Depot cleanly near top
 \node[depot] (depot) at (4.9, 6.50) {Common Depot $r_0$};
@@ -67,25 +67,25 @@
 \draw[very thick, draw=oiPurple] (c3.east) -| node[pos=0.44, above, yshift=1pt, font=\footnotesize, text=oiPurple] {$w{=}7$ (2nd)} (v3.north);
 
 % Explanation box cleanly positioned at right of Panel (a)
-\node[box, fill=white, draw=oiOrange, text width=4.20cm, align=left, font=\footnotesize, anchor=west] (noteA) at (11.72, 5.05) {
-    \textbf{Source $T_3$ contour:}\\[3pt]
-    Unsplit cost: $30$\\
-    Split at $c$ ($d_3(r_3,c){=}2$):\\
-    $\bullet\; F_3^{(1)}$ ($r_3\!\to\!u\!\to\!c$): \textbf{16}\\
-    $\bullet\; F_3^{(2)}$ ($c\!\to\!v\!\to\!r_3$): \textbf{18}\\[3pt]
-    \textbf{Exact surcharge:}\\
-    $16{+}18{-}30 = 4$\\
+\node[box, fill=white, draw=oiOrange, text width=4.30cm, align=left, font=\footnotesize, anchor=west] (noteA) at (11.62, 5.02) {
+    \textbf{Source $T_3$ contour:}\\[4pt]
+    Unsplit cost: $30$\\[2pt]
+    Split at $c$ ($d_3(r_3,c){=}2$):\\[2pt]
+    $\bullet\; F_3^{(1)}$ ($r_3\!\to\!u\!\to\!c$): \textbf{16}\\[3pt]
+    $\bullet\; F_3^{(2)}$ ($c\!\to\!v\!\to\!r_3$): \textbf{18}\\[5pt]
+    \textbf{Exact surcharge:}\\[3pt]
+    $16{+}18{-}30 = 4$\\[4pt]
     $= 2\big(\delta_3 + d_3(r_3,c)\big)$
 };
 
 % =========================================================================
 % PANEL (b): Schedule Packing Comparison (Bottom)
 % =========================================================================
-\node[anchor=west, font=\normalsize\bfseries, text=oiSlate] at (0, 2.58)
+\node[anchor=west, font=\normalsize\bfseries, text=oiSlate] at (0, 2.48)
     {(b) Route Consolidation via Endogenous Nonroot Splitting and Reversal ($B = 40$)};
 
 \draw[draw=oiGrey!55, rounded corners=4pt, thick, fill=white]
-    (0, -2.55) rectangle (16.4, 2.26);
+    (0, -2.72) rectangle (16.5, 2.20);
 
 % --- Row 1: Complete-block / CC-PDFS (3 routes, xi=76) ---
 \node[anchor=east, font=\footnotesize\bfseries, text=oiSlate, align=right] at (3.25, 1.44)
@@ -117,45 +117,45 @@
 
 % Orthogonal routing arrows with generous open channel between y=1.08 and y=-0.92
 \draw[->, very thick, draw=oiOrange, rounded corners=2pt]
-    (13.05, 1.08) -- (13.05, 0.50) -| (6.65, -0.92);
+    (13.05, 1.08) -- (13.05, 0.44) -| (6.65, -0.88);
 \draw[->, very thick, draw=oiPurple, rounded corners=2pt]
-    (14.15, 1.08) -- (14.15, -0.22) -| (10.85, -0.92);
+    (14.15, 1.08) -- (14.15, -0.28) -| (10.85, -0.88);
 
 % Unobstructed labels cleanly placed in open white channels (zero line intersections!)
-\node[font=\footnotesize\bfseries, text=oiOrange, anchor=south] at (9.75, 0.52)
+\node[font=\footnotesize\bfseries, text=oiOrange, anchor=south] at (9.75, 0.50)
     {Split $T_3$ at $c$: $F_3^{(1)}=16$ fills Route 1};
-\node[font=\footnotesize\bfseries, text=oiPurple, anchor=south] at (10.65, -0.18)
+\node[font=\footnotesize\bfseries, text=oiPurple, anchor=south] at (10.55, -0.22)
     {Reverse $F_3^{(2)}=18$ into Route 2};
 
 % --- Row 2: Contour-Fragment IDFS (2 routes, xi=80) ---
-\node[anchor=east, font=\footnotesize\bfseries, text=oiSlate, align=right] at (3.25, -1.28)
+\node[anchor=east, font=\footnotesize\bfseries, text=oiSlate, align=right] at (3.25, -1.32)
     {Contour-Fragment\\IDFS ($K{=}2$)};
 
 % Route 1 filled: 24 + 16 = 40
-\fill[bgBlue] (3.45, -1.68) rectangle (5.85, -0.90);
-\draw[thick, draw=oiBlue] (3.45, -1.68) rectangle (5.85, -0.90);
-\node[font=\footnotesize\bfseries, text=oiBlue] at (4.65, -1.29) {$T_1$: 24};
-\fill[bgOrange] (5.85, -1.68) rectangle (7.45, -0.90);
-\draw[thick, draw=oiOrange] (5.85, -1.68) rectangle (7.45, -0.90);
-\node[font=\footnotesize\bfseries, text=oiOrange] at (6.65, -1.29) {$F_3^{(1)}$: 16};
-\draw[thick, draw=oiSlate] (3.45, -1.68) rectangle (7.45, -0.90);
-\node[font=\footnotesize, text=oiSlate] at (5.45, -2.02) {Route 1 full (40 / 40)};
+\fill[bgBlue] (3.45, -1.78) rectangle (5.85, -0.88);
+\draw[thick, draw=oiBlue] (3.45, -1.78) rectangle (5.85, -0.88);
+\node[font=\footnotesize\bfseries, text=oiBlue] at (4.65, -1.33) {$T_1$: 24};
+\fill[bgOrange] (5.85, -1.78) rectangle (7.45, -0.88);
+\draw[thick, draw=oiOrange] (5.85, -1.78) rectangle (7.45, -0.88);
+\node[font=\footnotesize\bfseries, text=oiOrange] at (6.65, -1.33) {$F_3^{(1)}$: 16};
+\draw[thick, draw=oiSlate] (3.45, -1.78) rectangle (7.45, -0.88);
+\node[font=\footnotesize, text=oiSlate] at (5.45, -2.14) {Route 1 full (40 / 40)};
 
 % Route 2 filled: 22 + 18 = 40
-\fill[bgGreen] (7.75, -1.68) rectangle (9.95, -0.90);
-\draw[thick, draw=oiGreen] (7.75, -1.68) rectangle (9.95, -0.90);
-\node[font=\footnotesize\bfseries, text=oiGreen] at (8.85, -1.29) {$T_2$: 22};
-\fill[oiPurple!16] (9.95, -1.68) rectangle (11.75, -0.90);
-\draw[thick, draw=oiPurple] (9.95, -1.68) rectangle (11.75, -0.90);
-\node[font=\footnotesize\bfseries, text=oiPurple, align=center] at (10.85, -1.29) {$F_3^{(2)}$: 18\\[-1pt]{\scriptsize(reversed)}};
-\draw[thick, draw=oiSlate] (7.75, -1.68) rectangle (11.75, -0.90);
-\node[font=\footnotesize, text=oiSlate] at (9.75, -2.02) {Route 2 full (40 / 40)};
+\fill[bgGreen] (7.75, -1.78) rectangle (9.95, -0.88);
+\draw[thick, draw=oiGreen] (7.75, -1.78) rectangle (9.95, -0.88);
+\node[font=\footnotesize\bfseries, text=oiGreen] at (8.85, -1.33) {$T_2$: 22};
+\fill[oiPurple!16] (9.95, -1.78) rectangle (11.75, -0.88);
+\draw[thick, draw=oiPurple] (9.95, -1.78) rectangle (11.75, -0.88);
+\node[font=\footnotesize\bfseries, text=oiPurple, align=center] at (10.85, -1.33) {$F_3^{(2)}$: 18\\[1pt]{\scriptsize(reversed)}};
+\draw[thick, draw=oiSlate] (7.75, -1.78) rectangle (11.75, -0.88);
+\node[font=\footnotesize, text=oiSlate] at (9.75, -2.14) {Route 2 full (40 / 40)};
 
 % Outcome summary box cleanly positioned below purple bus with generous margin
-\node[box, fill=bgGreen, draw=oiGreen, text width=4.05cm, align=left, font=\footnotesize, anchor=west] at (11.95, -1.32) {
-    \textbf{Trade-Off Summary:}\\[2pt]
-    Routes: $3 \to 2$ ($-33.3\%$)\\
-    Distance: $76 \to 80$ ($+4$)\\
+\node[box, fill=bgGreen, draw=oiGreen, text width=4.05cm, align=left, font=\footnotesize, anchor=west] at (11.98, -1.40) {
+    \textbf{Trade-Off Summary:}\\[3pt]
+    Routes: $3 \to 2$ ($-33.3\%$)\\[2pt]
+    Distance: $76 \to 80$ ($+4$)\\[2pt]
     Lower $J_\lambda$ iff $\lambda > 4 + 2\delta_3$
 };
 
